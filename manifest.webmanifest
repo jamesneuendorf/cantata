@@ -1,0 +1,18 @@
+{
+  "name": "Cantata — Himnario Luterano y Salterio",
+  "short_name": "Cantata",
+  "description": "Aprender los Tesoros de la Música Luterana: 670 himnos con partitura, acompañamiento, práctica vocal y Salterio puntuado.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eae6de",
+  "theme_color": "#b31038",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

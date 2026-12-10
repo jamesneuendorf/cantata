@@ -1,0 +1,45 @@
+const CACHE_NAME = 'cantata-hl-53a9e517';
+const SHELL_URLS = [
+  './',
+  './index.html',
+  './cantata.css',
+  './cantata.js',
+  './manifest.webmanifest',
+  './icon.svg',
+  './data/hymns-index.json',
+  './data/hymns-of-the-day.json',
+  './data/daily-psalms.json',
+  './data/psalms-index.json'
+];
+self.addEventListener('install', (ev) => {
+  ev.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(SHELL_URLS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (ev) => {
+  ev.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (ev) => {
+  const req = ev.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin) {
+    if (url.pathname.includes('/data/')) {
+      ev.respondWith(caches.open(CACHE_NAME).then((c) => c.match(req).then((hit) => {
+        const net = fetch(req).then((r) => { if (r && r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
+        return hit || net;
+      })));
+      return;
+    }
+    /* Network-first for HTML/CSS/JS shell so GitHub Pages updates appear immediately */
+    ev.respondWith(fetch(req).then((r) => {
+      if (r && r.ok) { const cl = r.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cl)); }
+      return r;
+    }).catch(() => caches.match(req)));
+    return;
+  }
+  if (url.hostname.includes('biblia.com') || url.hostname.includes('bolls.life')) {
+    ev.respondWith(fetch(req).then((r) => {
+      if (r && r.ok) { const cl = r.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, cl)); }
+      return r;
+    }).catch(() => caches.match(req)));
+  }
+});

@@ -1,0 +1,5894 @@
+#himnario-app {
+  --hm-font-book: 'EB Garamond', 'Sabon Next LT', 'Palatino Linotype', Georgia, serif;
+  --hm-font-caps: 'Cinzel', 'EB Garamond', Georgia, serif;
+  --hm-font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hm-font-scale: 1;
+  --hm-bg: #fffdf8;
+  --hm-surface: #faf6ec;
+  --hm-surface-2: #f2ead8;
+  --hm-card: #ffffff;
+  --hm-ink: #1d1610;
+  --hm-muted: #625343;
+  --hm-border: rgba(181, 141, 61, 0.34);
+  --hm-rubric: #9b1c31;
+  --hm-gold: #b58d3d;
+  --hm-gold-soft: rgba(181, 141, 61, 0.14);
+  --hm-season: #1e3a8a;
+  --hm-season-soft: rgba(30, 58, 138, 0.10);
+  --hm-shadow: 0 6px 24px rgba(34, 23, 12, 0.08);
+  --hm-harm-hi: #1e3a8a;
+  --hm-damask-subtle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none'%3E%3Cpath d='M32 2 C41 12 46 21 62 32 C46 43 41 52 32 62 C23 52 18 43 2 32 C18 21 23 12 32 2 Z' stroke='rgba(169,129,52,0.12)' stroke-width='1'/%3E%3Cpath d='M32 10 C38 18 42 23 52 32 C42 41 38 46 32 54 C26 46 22 41 12 32 C22 23 26 18 32 10 Z' fill='rgba(169,129,52,0.035)'/%3E%3Cpath d='M30.6 22 H33.4 V30 H41.4 V34 H33.4 V42 H30.6 V34 H22.6 V30 H30.6 Z' fill='rgba(169,129,52,0.08)'/%3E%3C/g%3E%3C/svg%3E");
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px 18px 28px;
+  background: var(--hm-bg);
+  color: var(--hm-ink);
+  border: 1px solid var(--hm-border);
+  border-radius: 14px;
+  box-shadow: var(--hm-shadow);
+  font-family: var(--hm-font-ui);
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+#himnario-app.has-dock-pad {
+  padding-bottom: 345px;
+}
+#himnario-app[data-theme="sepia"] {
+  --hm-bg: #f6eedb;
+  --hm-surface: #efe3c8;
+  --hm-surface-2: #e4d4b2;
+  --hm-card: #faf3e2;
+  --hm-ink: #271b10;
+  --hm-muted: #6b563c;
+  --hm-border: rgba(160, 120, 48, 0.42);
+}
+#himnario-app[data-theme="dark"] {
+  --hm-bg: #171411;
+  --hm-surface: #211c17;
+  --hm-surface-2: #2b241d;
+  --hm-card: #1d1814;
+  --hm-ink: #f3ead7;
+  --hm-muted: #bca98a;
+  --hm-border: rgba(214, 178, 82, 0.30);
+  --hm-rubric: #e05a6d;
+  --hm-season: #7aa2f7;
+  --hm-season-soft: rgba(122, 162, 247, 0.14);
+  --hm-harm-hi: #93c5fd;
+  --hm-shadow: 0 10px 32px rgba(0, 0, 0, 0.42);
+}
+#himnario-app *,
+#himnario-app *::before,
+#himnario-app *::after {
+  box-sizing: border-box;
+}
+#himnario-app button,
+#himnario-app input,
+#himnario-app select {
+  font-family: var(--hm-font-ui);
+}
+#himnario-app .hm-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  border-radius: 11px;
+}
+#himnario-app .hm-nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#himnario-app .hm-tab-btn,
+#himnario-app .hm-icon-btn,
+#himnario-app .hm-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--hm-border);
+  background: var(--hm-card);
+  color: var(--hm-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+#himnario-app .hm-tab-btn:hover,
+#himnario-app .hm-icon-btn:hover,
+#himnario-app .hm-chip:hover {
+  background: var(--hm-surface-2);
+}
+#himnario-app .hm-tab-btn.is-active,
+#himnario-app .hm-chip.is-active {
+  background: var(--hm-rubric);
+  border-color: var(--hm-gold);
+  color: #fff8e7;
+}
+#himnario-app .hm-badge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(181, 141, 61, 0.22);
+  color: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+#himnario-app .hm-util-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+#himnario-app .hm-icon-btn {
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+#himnario-app .hm-icon-btn.is-active {
+  background: var(--hm-season);
+  border-color: var(--hm-gold);
+  color: #fff8e7;
+}
+#himnario-app .hm-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+#himnario-app .hm-search-icon {
+  position: absolute;
+  left: 13px;
+  color: var(--hm-muted);
+  pointer-events: none;
+  font-size: 14px;
+}
+#himnario-app .hm-search-input {
+  width: 100%;
+  padding: 11px 38px 11px 36px;
+  border-radius: 11px;
+  border: 1.5px solid var(--hm-border);
+  background: var(--hm-card);
+  color: var(--hm-ink);
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#himnario-app .hm-search-input:focus {
+  border-color: var(--hm-rubric);
+  box-shadow: 0 0 0 3px rgba(155, 28, 49, 0.12);
+}
+#himnario-app .hm-search-clear {
+  position: absolute;
+  right: 10px;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: var(--hm-surface-2);
+  color: var(--hm-muted);
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#himnario-app .hm-jump-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(155, 28, 49, 0.10), rgba(181, 141, 61, 0.16));
+  border: 1.5px solid var(--hm-rubric);
+}
+#himnario-app .hm-jump-btn {
+  appearance: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--hm-gold);
+  background: var(--hm-rubric);
+  color: #fff8e7;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#himnario-app .hm-spotlight {
+  position: relative;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  border-left: 5px solid var(--hm-season);
+}
+#himnario-app .hm-spotlight-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#himnario-app .hm-spotlight-kicker {
+  font-family: var(--hm-font-caps);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--hm-season);
+  text-transform: uppercase;
+}
+#himnario-app .hm-spotlight-day {
+  font-family: var(--hm-font-book);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--hm-ink);
+  margin: 0;
+}
+#himnario-app .hm-spotlight-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#himnario-app .hm-hod-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--hm-border);
+  background: var(--hm-card);
+  color: var(--hm-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#himnario-app .hm-hod-pill.is-primary {
+  border-color: var(--hm-season);
+  background: var(--hm-season-soft);
+}
+#himnario-app .hm-hod-pill b {
+  color: var(--hm-rubric);
+  font-variant-numeric: tabular-nums;
+}
+#himnario-app .hm-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#himnario-app .hm-supergroups {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+@media (max-width: 720px) {
+  #himnario-app .hm-supergroups {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+#himnario-app .hm-sg-btn {
+  appearance: none;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--hm-border);
+  background: var(--hm-card);
+  color: var(--hm-ink);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+#himnario-app .hm-sg-btn:hover {
+  background: var(--hm-surface-2);
+}
+#himnario-app .hm-sg-btn.is-active {
+  background: linear-gradient(135deg, rgba(155, 28, 49, 0.12), rgba(181, 141, 61, 0.14));
+  border-color: var(--hm-rubric);
+}
+#himnario-app .hm-sg-title {
+  display: block;
+  font-family: var(--hm-font-book);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#himnario-app .hm-sg-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--hm-muted);
+  margin-top: 2px;
+}
+#himnario-app .hm-sections-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+}
+#himnario-app .hm-sec-pill {
+  appearance: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hm-border);
+  background: var(--hm-card);
+  color: var(--hm-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#himnario-app .hm-sec-pill.is-active {
+  background: var(--hm-season);
+  border-color: var(--hm-gold);
+  color: #fff8e7;
+}
+#himnario-app .hm-catalog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--hm-muted);
+}
+#himnario-app .hm-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  #himnario-app {
+    padding: 12px 12px 24px;
+    border-radius: 10px;
+  }
+  #himnario-app .hm-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+#himnario-app .hm-hymn-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--hm-border);
+  background: var(--hm-card);
+  cursor: pointer;
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 108px;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+#himnario-app .hm-hymn-card:hover {
+  border-color: var(--hm-rubric);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(34, 23, 12, 0.08);
+}
+#himnario-app .hm-hc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+#himnario-app .hm-hc-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+#himnario-app .hm-hc-num {
+  font-family: var(--hm-font-book);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--hm-rubric);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  flex-shrink: 0;
+}
+#himnario-app .hm-hc-title {
+  font-family: var(--hm-font-book);
+  font-size: 17.5px;
+  font-weight: 600;
+  color: var(--hm-ink);
+  line-height: 1.2;
+  margin: 0;
+}
+#himnario-app .hm-hc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#himnario-app .hm-mini-btn {
+  appearance: none;
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--hm-border);
+  background: var(--hm-surface);
+  color: var(--hm-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#himnario-app .hm-mini-btn.is-on {
+  background: var(--hm-rubric);
+  border-color: var(--hm-gold);
+  color: #fff8e7;
+}
+#himnario-app .hm-heart-ico,
+#salterio-app .sl-heart-ico {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+#himnario-app .hm-fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+}
+#himnario-app .hm-fav-btn:hover .hm-heart-ico,
+#salterio-app .sl-fav-btn:hover .sl-heart-ico,
+#salterio-app .sl-row-fav:hover .sl-heart-ico {
+  transform: scale(1.12);
+}
+#himnario-app .hm-meta-link {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  display: inline;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: currentColor;
+  text-underline-offset: 2px;
+  transition: color 0.14s ease, text-decoration-color 0.14s ease;
+}
+#himnario-app .hm-meta-link:hover {
+  color: var(--hm-rubric);
+  text-decoration-style: solid;
+  text-decoration-color: var(--hm-rubric);
+}
+#himnario-app .hm-link-cnt {
+  font-size: 0.86em;
+  opacity: 0.78;
+  font-weight: 600;
+}
+#himnario-app .hm-hc-credits {
+  font-family: var(--hm-font-book);
+  font-size: 12.5px;
+  color: var(--hm-muted);
+  line-height: 1.3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+#himnario-app .hm-hc-credit-item {
+  min-width: 0;
+}
+#himnario-app .hm-hc-credit-lbl {
+  font-style: italic;
+  opacity: 0.82;
+}
+#himnario-app .hm-cat-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 13px 16px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--hm-surface);
+  border: 1.5px solid var(--hm-rubric);
+  border-left: 4px solid var(--hm-rubric);
+}
+#himnario-app .hm-cat-kicker {
+  font-family: var(--hm-font-caps);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hm-rubric);
+}
+#himnario-app .hm-cat-title {
+  font-family: var(--hm-font-book);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--hm-ink);
+  margin: 2px 0 0;
+  line-height: 1.2;
+}
+#himnario-app .hm-cat-sub {
+  font-size: 13px;
+  color: var(--hm-muted);
+  margin-top: 2px;
+}
+#himnario-app .hm-cat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#himnario-app .hm-cat-dir-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0 8px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid var(--hm-border);
+}
+#himnario-app .hm-cat-dir-title {
+  font-family: var(--hm-font-book);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--hm-ink);
+  margin: 0;
+}
+#himnario-app .hm-cat-dir-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+#himnario-app .hm-cat-dir-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  #himnario-app .hm-cat-dir-grid {
+    grid-template-columns: 1fr;
+  }
+}
+#himnario-app .hm-cat-card {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--hm-border);
+  background: var(--hm-card);
+  color: var(--hm-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 66px;
+  transition: background 0.12s ease, border-color 0.14s ease;
+}
+#himnario-app .hm-cat-card:hover {
+  border-color: var(--hm-rubric);
+  background: var(--hm-surface);
+}
+#himnario-app .hm-cat-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+#himnario-app .hm-cat-card-name {
+  font-family: var(--hm-font-book);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--hm-ink);
+  line-height: 1.2;
+}
+#himnario-app .hm-cat-card-cnt {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--hm-rubric);
+  background: rgba(155, 28, 49, 0.09);
+  border: 1px solid rgba(155, 28, 49, 0.22);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+#himnario-app .hm-cat-card-nums {
+  font-family: var(--hm-font-book);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--hm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#himnario-app .hm-hc-tag-btn {
+  appearance: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: rgba(155, 28, 49, 0.35);
+  text-underline-offset: 2px;
+}
+#himnario-app .hm-hc-tag-btn:hover {
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+#himnario-app .hm-scripture-link {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-style: italic;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: rgba(155, 28, 49, 0.45);
+  text-underline-offset: 2px;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+#himnario-app .hm-scripture-link:hover,
+#himnario-app .hm-scripture-link.is-open {
+  color: var(--hm-rubric);
+  text-decoration-style: solid;
+  text-decoration-color: var(--hm-rubric);
+}
+#himnario-app .hm-scripture-link.is-open {
+  font-weight: 700;
+}
+#himnario-app .hm-hc-scripture {
+  font-family: var(--hm-font-book);
+  font-size: 13px;
+  color: var(--hm-muted);
+  line-height: 1.35;
+}
+#himnario-app .hm-testament-head {
+  font-family: var(--hm-font-caps);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hm-rubric);
+  padding: 14px 2px 6px;
+  margin: 0;
+  border-bottom: 1.5px solid var(--hm-border);
+}
+#himnario-app .hm-bible-inline {
+  margin-top: 10px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  border-left: 3.5px solid var(--hm-rubric);
+  text-align: left;
+}
+#himnario-app .hm-bible-inline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--hm-border);
+}
+#himnario-app .hm-bible-inline-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+#himnario-app .hm-bible-inline-ref {
+  font-family: var(--hm-font-book);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--hm-ink);
+}
+#himnario-app .hm-bible-inline-ver {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hm-rubric);
+}
+#himnario-app .hm-bible-inline-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+#himnario-app .hm-bible-ver-sel {
+  font-family: var(--hm-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--hm-border);
+  background: var(--hm-card);
+  color: var(--hm-ink);
+  cursor: pointer;
+}
+#himnario-app .hm-bible-inline-
+#himnario-app .hm-bible-inline-body p {
+  margin: 0 0 8px;
+}
+#himnario-app .hm-bible-inline-body p:last-child {
+  margin-bottom: 0;
+}
+#himnario-app .hm-bible-inline-body sup {
+  font-family: var(--hm-font-ui);
+  font-size: 0.66em;
+  font-weight: 700;
+  color: var(--hm-rubric);
+  margin-right: 3px;
+  vertical-align: super;
+}
+#himnario-app .hm-bible-ch-tag {
+  font-family: var(--hm-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--hm-muted);
+  margin: 8px 0 3px;
+}
+#himnario-app .hm-bible-loading {
+  font-family: var(--hm-font-book);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--hm-muted);
+  padding: 4px 0;
+}
+#himnario-app .hm-bible-err {
+  font-size: 13.5px;
+  color: var(--hm-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#himnario-app .hm-bible-ext {
+  color: var(--hm-rubric);
+  font-weight: 600;
+  text-decoration: underline;
+}
+#himnario-app .hm-hc-inc {
+  font-family: var(--hm-font-book);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--hm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#himnario-app .hm-hc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--hm-muted);
+}
+#himnario-app .hm-hc-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  font-weight: 600;
+}
+#himnario-app .hm-hc-comfort {
+  color: #15803d;
+  font-weight: 700;
+}
+#himnario-app .hm-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+#himnario-app .hm-playlist-panel {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+}
+#himnario-app .hm-pl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#himnario-app .hm-pl-items {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#himnario-app .hm-pl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--hm-card);
+  border: 1px solid var(--hm-border);
+}
+#himnario-app .hm-pl-item-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--hm-ink);
+  font-family: var(--hm-font-book);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  flex: 1 1 auto;
+}
+#himnario-app .hm-reader-card {
+  background: var(--hm-card);
+  border: 1px solid var(--hm-border);
+  border-radius: 14px;
+  padding: 18px 22px 22px;
+}
+@media (max-width: 640px) {
+  #himnario-app .hm-reader-card {
+    padding: 14px 13px 18px;
+  }
+}
+#himnario-app .hm-pl-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  margin-bottom: 10px;
+  border-radius: 9px;
+  background: var(--hm-season-soft);
+  border: 1px solid var(--hm-border);
+  font-size: 12px;
+  font-weight: 600;
+}
+#himnario-app .hm-reader-season {
+  font-family: var(--hm-font-caps);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--hm-season);
+  text-transform: uppercase;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+#himnario-app .hm-reader-title-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid var(--hm-border);
+}
+#himnario-app .hm-reader-title-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+#himnario-app .hm-reader-num {
+  font-family: var(--hm-font-book);
+  font-size: calc(30px * var(--hm-font-scale));
+  font-weight: 700;
+  color: var(--hm-rubric);
+  line-height: 1;
+  padding-right: 12px;
+  border-right: 1.5px solid var(--hm-border);
+  flex-shrink: 0;
+}
+#himnario-app .hm-reader-title {
+  font-family: var(--hm-font-book);
+  font-size: calc(27px * var(--hm-font-scale));
+  font-weight: 600;
+  color: var(--hm-ink);
+  margin: 0;
+  line-height: 1.15;
+}
+#himnario-app[data-large-mode="1"] .hm-reader-title {
+  font-size: calc(32px * var(--hm-font-scale));
+}
+#himnario-app .hm-reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+#himnario-app .hm-comfort-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: var(--hm-gold-soft);
+  border: 1px solid var(--hm-border);
+  font-size: 12px;
+  font-weight: 600;
+}
+#himnario-app .hm-reader-hint {
+  font-family: var(--hm-font-book);
+  font-style: italic;
+  font-size: 14.5px;
+  color: var(--hm-muted);
+  margin: 0 0 12px;
+}
+#himnario-app .hm-stanzas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+#himnario-app .hm-stanza {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  column-gap: 8px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: var(--hm-surface);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+#himnario-app .hm-stanza.is-active-stanza {
+  background: var(--hm-card);
+  border-color: var(--hm-gold);
+  box-shadow: inset 3.5px 0 0 var(--hm-rubric), 0 2px 10px rgba(155, 28, 49, 0.07);
+}
+#himnario-app .hm-stanza-num {
+  font-family: var(--hm-font-book);
+  font-size: calc(17px * var(--hm-font-scale));
+  font-weight: 700;
+  color: var(--hm-rubric);
+  text-align: right;
+  padding-top: 2px;
+  user-select: none;
+}
+#himnario-app .hm-stanza-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--hm-font-book);
+  font-size: calc(18.5px * var(--hm-font-scale));
+  line-height: 1.38;
+  color: var(--hm-ink);
+}
+#himnario-app[data-large-mode="1"] .hm-stanza-lines {
+  font-size: calc(23.5px * var(--hm-font-scale));
+  line-height: 1.42;
+}
+#himnario-app .hm-line {
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border-radius: 5px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#himnario-app .hm-line:hover {
+  background: var(--hm-gold-soft);
+}
+#himnario-app .hm-line.is-active-line {
+  background: rgba(212, 165, 68, 0.28);
+  color: var(--hm-rubric);
+  font-weight: 600;
+}
+#himnario-app .hm-line.is-refrain-line {
+  font-style: italic;
+}
+#himnario-app .hm-o-details {
+  margin-top: 14px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-family: var(--hm-font-book);
+}
+#himnario-app .hm-o-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--hm-season);
+}
+#himnario-app .hm-meta-foot {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hm-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--hm-muted);
+}
+#himnario-app .hm-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, calc(100% + 36px));
+  opacity: 0;
+  pointer-events: none;
+  width: min(860px, calc(100vw - 16px));
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  z-index: 9990;
+  background: linear-gradient(180deg, #fcf6e7 0%, #f5ebd4 54%, #ede0c0 100%);
+  color: #241911;
+  border: 1.5px solid #b58d3d;
+  border-radius: 16px;
+  padding: 9px 14px 11px;
+  box-shadow:
+    inset 0 0 0 3.5px rgba(252, 246, 231, 0.88),
+    inset 0 0 0 4.5px rgba(155, 28, 49, 0.25),
+    0 16px 40px rgba(34, 21, 10, 0.28);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+#himnario-app[data-theme="dark"] .hm-dock {
+  background: linear-gradient(180deg, #272019 0%, #1e1812 100%);
+  color: #f5ebd4;
+  box-shadow:
+    inset 0 0 0 3px rgba(181, 141, 61, 0.22),
+    0 18px 44px rgba(0, 0, 0, 0.55);
+}
+#himnario-app .hm-dock.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+#himnario-app .hm-dock.is-minimized .hm-dock-
+#himnario-app .hm-dock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--hm-damask-subtle);
+  background-size: 64px 64px;
+  pointer-events: none;
+  z-index: 0;
+}
+#himnario-app .hm-dock > *:not(.hm-corner):not(.hm-doodle) {
+  position: relative;
+  z-index: 1;
+}
+#himnario-app .hm-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  color: #b58d3d;
+  pointer-events: none;
+  z-index: 2;
+}
+#himnario-app .hm-corner.is-tl { top: 4px; left: 4px; }
+#himnario-app .hm-corner.is-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+#himnario-app .hm-corner.is-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+#himnario-app .hm-corner.is-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+#himnario-app .hm-corner-leaf { fill: #9b1c31; opacity: 0.78; }
+#himnario-app .hm-doodle {
+  position: absolute;
+  right: 12px;
+  bottom: 7px;
+  width: 54px;
+  height: auto;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.85;
+}
+@media (max-width: 640px) {
+  #himnario-app .hm-dock {
+    padding: 8px 10px 10px;
+    border-radius: 14px;
+  }
+  #himnario-app .hm-corner.is-bl,
+  #himnario-app .hm-corner.is-br,
+  #himnario-app .hm-doodle {
+    display: none;
+  }
+}
+#himnario-app .hm-dock-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 2px 5px;
+}
+#himnario-app .hm-dock-status {
+  font-family: var(--hm-font-book);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--hm-rubric);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#himnario-app .hm-phrase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--hm-season-soft);
+  color: var(--hm-season);
+  border: 1px solid rgba(30, 58, 138, 0.25);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-family: var(--hm-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+}
+#himnario-app .hm-dock-top-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+#himnario-app .hm-verse-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+#himnario-app .hm-v-chip {
+  appearance: none;
+  min-width: 23px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(169, 129, 52, 0.48);
+  background: rgba(255, 250, 238, 0.9);
+  color: #3c2a1a;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#himnario-app .hm-v-chip.is-active {
+  background: #8e171b;
+  border-color: #d4a64a;
+  color: #fae6b1;
+}
+#himnario-app .hm-score-stage {
+  background: linear-gradient(180deg, #fdf7e7 0%, #f7ecd4 100%);
+  border: 1.5px solid rgba(181, 141, 61, 0.58);
+  border-radius: 11px;
+  padding: 2px 8px 4px;
+  margin: 0 0 5px;
+  box-shadow: inset 0 0 0 2px rgba(255, 251, 240, 0.75), inset 0 1px 5px rgba(82, 46, 16, 0.08);
+  position: relative;
+  overflow: hidden;
+  color: #24160e;
+}
+#himnario-app .hm-score-slot {
+  width: 100%;
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+#himnario-app .hm-score-slot svg {
+  width: 100%;
+  height: auto;
+  max-height: 126px;
+  display: block;
+  overflow: visible;
+  color: #24160e;
+}
+#himnario-app .hm-score-slot svg g.note,
+#himnario-app .hm-score-slot svg g.harm {
+  cursor: pointer;
+}
+#himnario-app .kp-neume-head.is-solid {
+  fill: #24160e;
+  stroke: #24160e;
+  stroke-width: 12px;
+  stroke-linejoin: miter;
+}
+#himnario-app .kp-neume-head.is-half {
+  fill: transparent;
+  stroke: #24160e;
+  stroke-width: 34px;
+  stroke-linejoin: miter;
+}
+#himnario-app .kp-neume-head.is-whole {
+  fill: rgba(212, 165, 68, 0.30);
+  stroke: #8e171b;
+  stroke-width: 34px;
+  stroke-linejoin: miter;
+}
+#himnario-app .kp-neume-bar {
+  stroke: #8e171b;
+  stroke-width: 26px;
+  stroke-linecap: round;
+}
+#himnario-app .kp-hand-clef {
+  fill: none !important;
+  stroke: rgba(88, 28, 30, 0.74) !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#himnario-app .hm-score-slot svg g.note.is-sung .kp-neume-head.is-solid {
+  fill: rgba(142, 23, 27, 0.65) !important;
+  stroke: rgba(142, 23, 27, 0.65) !important;
+}
+#himnario-app .hm-score-slot svg g.note.is-sung .kp-neume-head.is-half {
+  fill: transparent !important;
+  stroke: rgba(142, 23, 27, 0.70) !important;
+}
+#himnario-app .hm-score-slot svg g.note.is-sung .kp-neume-head.is-whole {
+  stroke: rgba(142, 23, 27, 0.70) !important;
+}
+#himnario-app .hm-score-slot svg g.note.is-sung g.stem path,
+#himnario-app .hm-score-slot svg g.note.is-sung g.stem rect,
+#himnario-app .hm-score-slot svg g.note.is-sung g.stem line,
+#himnario-app .hm-score-slot svg g.note.is-sung g.flag path,
+#himnario-app .hm-score-slot svg g.note.is-sung g.flag use,
+#himnario-app .hm-score-slot svg g.note.is-sung g.dots path,
+#himnario-app .hm-score-slot svg g.note.is-sung g.dots use,
+#himnario-app .hm-score-slot svg g.note.is-sung g.accid use,
+#himnario-app .hm-score-slot svg g.note.is-sung .kp-neume-bar,
+#himnario-app .hm-score-slot svg g.note.is-sung > path {
+  fill: rgba(142, 23, 27, 0.68) !important;
+  stroke: rgba(142, 23, 27, 0.68) !important;
+}
+#himnario-app .hm-score-slot svg g.note.is-playing .kp-neume-head.is-solid {
+  fill: #9b1c31 !important;
+  stroke: #d4a64a !important;
+  stroke-width: 24px !important;
+}
+#himnario-app .hm-score-slot svg g.note.is-playing .kp-neume-head.is-half,
+#himnario-app .hm-score-slot svg g.note.is-playing .kp-neume-head.is-whole {
+  fill: rgba(235, 190, 88, 0.48) !important;
+  stroke: #9b1c31 !important;
+}
+#himnario-app .hm-score-slot svg g.note.is-playing path:not(.kp-neume-head),
+#himnario-app .hm-score-slot svg g.note.is-playing g.stem rect,
+#himnario-app .hm-score-slot svg g.note.is-playing g.stem line,
+#himnario-app .hm-score-slot svg g.note.is-playing g.flag use,
+#himnario-app .hm-score-slot svg g.note.is-playing g.dots use,
+#himnario-app .hm-score-slot svg g.note.is-playing .kp-neume-bar {
+  fill: #9b1c31 !important;
+  stroke: #9b1c31 !important;
+}
+#himnario-app .hm-score-slot svg g.note.is-pitch-ok .kp-neume-head.is-solid {
+  fill: #15803d !important;
+  stroke: #facc15 !important;
+}
+#himnario-app .hm-score-slot svg g.harm text,
+#himnario-app .hm-score-slot svg g.harm tspan {
+  fill: #4f3822;
+}
+#himnario-app .hm-score-slot svg g.harm.is-playing text,
+#himnario-app .hm-score-slot svg g.harm.is-playing tspan {
+  fill: #1e3a8a !important;
+  font-weight: 700 !important;
+}
+#himnario-app .hm-pitch-ribbon-wrap {
+  margin: 0 0 5px;
+  border-radius: 9px;
+  border: 1px solid rgba(181, 141, 61, 0.48);
+  overflow: hidden;
+  position: relative;
+}
+#himnario-app .hm-pitch-canvas {
+  display: block;
+  width: 100%;
+  height: 76px;
+}
+#himnario-app .hm-pitch-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 250, 238, 0.85);
+  color: #3c2a1a;
+  border-top: 1px solid rgba(181, 141, 61, 0.3);
+}
+#himnario-app[data-theme="dark"] .hm-pitch-hud {
+  background: rgba(24, 19, 14, 0.9);
+  color: #f3ead7;
+}
+#himnario-app .hm-lyric-box {
+  text-align: center;
+  padding: 2px 6px 4px;
+}
+#himnario-app .hm-karaoke-line {
+  font-family: var(--hm-font-book);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: inherit;
+  min-height: 25px;
+}
+#himnario-app[data-large-mode="1"] .hm-karaoke-line {
+  font-size: 24px;
+}
+#himnario-app .hm-syl { display: inline; }
+#himnario-app .hm-syl.is-sung { color: var(--hm-rubric); font-weight: 600; }
+#himnario-app .hm-syl.is-current {
+  background: linear-gradient(180deg, rgba(255, 229, 150, 0.92) 0%, rgba(235, 185, 78, 0.65) 100%);
+  color: #690b1c;
+  font-weight: 700;
+  padding: 1px 3px;
+  margin: 0 -3px;
+  border-radius: 4px;
+}
+#himnario-app .hm-next-line {
+  font-family: var(--hm-font-book);
+  font-size: 13px;
+  font-style: italic;
+  opacity: 0.78;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#himnario-app .hm-controls-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 2px 0;
+}
+@media (max-width: 680px) {
+  #himnario-app .hm-controls-grid {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "tempo orb" "tools orb";
+    gap: 6px 10px;
+  }
+  #himnario-app .hm-tempo-box { grid-area: tempo; }
+  #himnario-app .hm-orb-wrap { grid-area: orb; }
+  #himnario-app .hm-right-tools { grid-area: tools; justify-content: flex-start !important; padding-right: 0 !important; }
+}
+#himnario-app .hm-tempo-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: rgba(255, 251, 241, 0.85);
+  color: #2d2014;
+  border: 1px solid rgba(169, 129, 52, 0.42);
+  border-radius: 10px;
+  padding: 5px 9px 6px;
+}
+#himnario-app[data-theme="dark"] .hm-tempo-box {
+  background: rgba(40, 32, 24, 0.88);
+  color: #f3ead7;
+}
+#himnario-app .hm-tempo-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+#himnario-app .hm-tempo-bpm { color: var(--hm-rubric); font-variant-numeric: tabular-nums; }
+#himnario-app .hm-tempo-word { font-family: var(--hm-font-book); font-style: italic; opacity: 0.78; }
+#himnario-app .hm-slider-row { display: flex; align-items: center; gap: 5px; }
+#himnario-app .hm-step-btn {
+  appearance: none;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid rgba(169, 129, 52, 0.5);
+  background: #fffdf8;
+  color: #3c2a1a;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+#himnario-app .hm-tempo-slider {
+  flex: 1 1 auto;
+  width: 100%;
+  accent-color: #9b1c31;
+  height: 5px;
+  cursor: pointer;
+  margin: 0;
+}
+#himnario-app .hm-orb-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+#himnario-app .hm-orb-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+#himnario-app .hm-autoplay-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(181, 141, 61, 0.85);
+  background: radial-gradient(circle at 34% 28%, #fffcf2 0%, #f4e6c6 68%, #e2ca95 100%);
+  color: #1e3a8a;
+  box-shadow: 0 4px 12px rgba(24, 18, 10, 0.18), inset 0 1px 3px rgba(255, 255, 255, 0.82);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#himnario-app .hm-autoplay-btn.is-playing {
+  background: radial-gradient(circle at 38% 30%, #c42841 0%, #9b1c31 60%, #5e0c1a 100%);
+  border-color: rgba(252, 222, 142, 0.94);
+  color: #fde6aa;
+}
+#himnario-app .hm-ap-icon { width: 19px; height: 19px; display: block; pointer-events: none; }
+#himnario-app .hm-autoplay-btn .hm-ap-pause { display: none; }
+#himnario-app .hm-autoplay-btn.is-playing .hm-ap-play { display: none; }
+#himnario-app .hm-autoplay-btn.is-playing .hm-ap-pause { display: block; }
+#himnario-app .hm-orb {
+  position: relative;
+  appearance: none;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+#himnario-app .hm-orb * { pointer-events: none; }
+#himnario-app .hm-orb-wave,
+#himnario-app .hm-orb-bloom {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(196, 152, 66, 0.42);
+  opacity: 0;
+}
+#himnario-app .hm-orb:not(.is-holding):not(.is-auto-playing):not(.is-fading):not(.is-breathing) .hm-orb-wave-1 {
+  animation: hm-orb-idle-breath 4.2s ease-in-out infinite;
+}
+#himnario-app .hm-orb.is-breathing .hm-orb-wave {
+  border-color: rgba(212, 165, 68, 0.85);
+  animation: hm-orb-cue-inhale 1.2s ease-in-out infinite;
+}
+#himnario-app .hm-orb.is-holding .hm-orb-wave,
+#himnario-app .hm-orb.is-auto-playing .hm-orb-wave {
+  border-color: rgba(185, 38, 62, 0.5);
+  animation: hm-orb-exhale 2.1s ease-out infinite;
+}
+#himnario-app .hm-orb.is-holding .hm-orb-wave-2,
+#himnario-app .hm-orb.is-auto-playing .hm-orb-wave-2 { animation-delay: 0.7s; }
+#himnario-app .hm-orb.is-holding .hm-orb-wave-3,
+#himnario-app .hm-orb.is-auto-playing .hm-orb-wave-3 { animation-delay: 1.4s; }
+#himnario-app .hm-orb.is-fading .hm-orb-bloom { border-color: rgba(229, 183, 86, 0.82); animation: hm-orb-bloom 1.05s ease-out forwards; }
+#himnario-app .hm-orb-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+#himnario-app .hm-orb-track { stroke: rgba(148, 125, 86, 0.24); stroke-width: 2.4; }
+#himnario-app .hm-orb-prog-arc { stroke: #c99634; stroke-width: 3.2; stroke-linecap: round; }
+#himnario-app .hm-orb-core {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 36% 28%, #2f4d82 0%, #1d3259 58%, #101e38 100%);
+  border: 1.5px solid rgba(220, 180, 96, 0.72);
+  box-shadow: 0 6px 16px rgba(24, 18, 10, 0.28), inset 0 2px 5px rgba(255, 245, 214, 0.24);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+#himnario-app .hm-orb.is-breathing .hm-orb-core {
+  transform: scale(1.08);
+  background: radial-gradient(circle at 38% 30%, #d4a64a 0%, #8f651d 70%, #5a3c0c 100%);
+}
+#himnario-app .hm-orb.is-holding .hm-orb-core {
+  transform: scale(calc(0.92 + var(--at-level, 0.4) * 0.07));
+  background: radial-gradient(circle at 46% 42%, #c42841 0%, #861527 58%, #520a16 100%);
+  border-color: rgba(252, 222, 142, 0.92);
+}
+#himnario-app .hm-orb.is-echo-sing .hm-orb-core {
+  background: radial-gradient(circle at 38% 30%, #1d8a4b 0%, #125c31 65%, #09381d 100%);
+  border-color: #fde68a;
+}
+#himnario-app .hm-orb.is-loading-samples .hm-orb-wave {
+  border-color: rgba(212, 165, 68, 0.78);
+  animation: hm-orb-cue-inhale 0.9s ease-in-out infinite;
+}
+#himnario-app .hm-orb.is-loading-samples .hm-orb-core {
+  background: radial-gradient(circle at 38% 30%, #4b5e82 0%, #263859 65%, #142038 100%);
+  border-color: rgba(245, 208, 125, 0.9);
+}
+#himnario-app .hm-sample-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(181, 141, 61, 0.16);
+  color: #785313;
+  border: 1px solid rgba(181, 141, 61, 0.44);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-family: var(--hm-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+#himnario-app[data-theme="dark"] .hm-sample-pill {
+  color: #fde68a;
+  background: rgba(212, 165, 68, 0.18);
+}
+#himnario-app .hm-orb-pleats { width: 38px; height: 38px; display: block; }
+#himnario-app .hm-orb-pleat { stroke: rgba(249, 232, 188, 0.30); stroke-width: 1.15; }
+#himnario-app .hm-orb-pleat-1 { stroke: rgba(249, 232, 188, 0.52); }
+#himnario-app .hm-orb-rosette { stroke: rgba(249, 232, 188, 0.36); stroke-width: 1; }
+#himnario-app .hm-orb-nucleus { fill: rgba(248, 233, 192, 0.92); transition: transform 0.18s ease; transform-origin: 32px 32px; }
+#himnario-app .hm-orb.is-holding .hm-orb-nucleus { fill: #fde6aa; transform: scale(1.26); }
+#himnario-app .hm-orb-caption {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: inherit;
+  opacity: 0.85;
+  text-align: center;
+}
+#himnario-app .hm-right-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding-right: 48px;
+}
+#himnario-app .hm-action-chip {
+  appearance: none;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(169, 129, 52, 0.48);
+  background: rgba(255, 250, 238, 0.92);
+  color: #3c2a1a;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#himnario-app .hm-action-chip:hover { background: rgba(212, 165, 68, 0.22); }
+#himnario-app .hm-action-chip.is-active { background: #1e3a8a; border-color: #d4a64a; color: #fff8e7; }
+#himnario-app .hm-studio-drawer {
+  margin-top: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(255, 252, 244, 0.88);
+  color: #2a1d12;
+  border: 1px solid rgba(181, 141, 61, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#himnario-app[data-theme="dark"] .hm-studio-drawer {
+  background: rgba(34, 28, 21, 0.94);
+  color: #f3ead7;
+}
+#himnario-app .hm-studio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+}
+#himnario-app .hm-studio-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: rgba(181, 141, 61, 0.10);
+  border: 1px solid rgba(181, 141, 61, 0.28);
+}
+#himnario-app .hm-studio-group select {
+  font-size: 11px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(169, 129, 52, 0.45);
+  background: #fffdf8;
+  color: #2d2014;
+}
+#himnario-app .hm-mini-slider {
+  width: 62px;
+  accent-color: #9b1c31;
+}
+#himnario-app [hidden] {
+  display: none !important;
+}
+#himnario-app .hm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 11, 8, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#himnario-app .hm-modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--hm-card);
+  color: var(--hm-ink);
+  border: 1.5px solid var(--hm-gold);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+#himnario-app .hm-modal h3 {
+  font-family: var(--hm-font-book);
+  font-size: 22px;
+  margin: 0 0 6px;
+  color: var(--hm-rubric);
+}
+#himnario-app .hm-range-meter {
+  padding: 10px 12px;
+  margin: 10px 0;
+  border-radius: 9px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+@keyframes hm-orb-idle-breath {
+  0%, 100% { opacity: 0.14; transform: scale(0.94); }
+  50% { opacity: 0.45; transform: scale(1.05); }
+}
+@keyframes hm-orb-cue-inhale {
+  0%, 100% { opacity: 0.35; transform: scale(0.94); }
+  50% { opacity: 0.92; transform: scale(1.16); }
+}
+@keyframes hm-orb-exhale {
+  0% { opacity: 0.62; transform: scale(0.92); }
+  100% { opacity: 0; transform: scale(1.28); }
+}
+@keyframes hm-orb-bloom {
+  0% { opacity: 0.85; transform: scale(0.95); }
+  100% { opacity: 0; transform: scale(1.32); }
+}
+
+#salterio-app {
+  --od-font-book: 'Sabon Next LT', 'EB Garamond', 'Palatino Linotype', Georgia, serif;
+  --od-font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --od-font-scale: 1.2;
+  --od-bg: #ffffff;
+  --od-surface: #f8fafc;
+  --od-surface-2: #f1f5f9;
+  --od-ink: #14171c;
+  --od-muted: #556070;
+  --od-border: #dce3ec;
+  --od-rubric: #9b1c31;
+  --od-season: #1e3a8a;
+  --od-season-soft: rgba(30, 58, 138, 0.10);
+  --od-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+  --od-note-hi: var(--od-rubric);
+  --od-harm-hi: var(--od-rubric);
+  --od-hold-bg: rgba(155, 28, 49, 0.13);
+  --od-rel-bg: rgba(155, 28, 49, 0.21);
+  --od-pill-active-bg: var(--od-rubric);
+  --od-cy-gold: #a98134;
+  --od-cy-gold-band: #b38c3e;
+  --od-cy-gold-soft: rgba(169, 129, 52, 0.14);
+  --od-cy-gold-border: rgba(169, 129, 52, 0.52);
+  --od-lit-purple: #59204e;
+  --od-lit-blue: #1e3a8a;
+  --od-lit-rose: #94375f;
+  --od-lit-green: #335c36;
+  --od-lit-red: #8e171b;
+  --od-lit-scarlet: #7d1522;
+  --od-lit-black: #221f1c;
+  --od-lit-white-bg: #f4ecda;
+  --od-lit-white-ink: #5d4217;
+  --od-damask-tab: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 64 64'%3E%3Cg fill='none'%3E%3Cpath d='M32 3 C41 13 46 21 61 32 C46 43 41 51 32 61 C23 51 18 43 3 32 C18 21 23 13 32 3 Z' stroke='rgba(255,255,255,0.13)' stroke-width='1.1'/%3E%3Cpath d='M32 10 C38 18 42 23 52 32 C42 41 38 46 32 54 C26 46 22 41 12 32 C22 23 26 18 32 10 Z' fill='rgba(255,255,255,0.045)' stroke='rgba(0,0,0,0.08)' stroke-width='0.8'/%3E%3Cpath d='M30.6 22 H33.4 V30 H41.4 V34 H33.4 V42 H30.6 V34 H22.6 V30 H30.6 Z' fill='rgba(255,255,255,0.11)'/%3E%3C/g%3E%3C/svg%3E");
+  --od-damask-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.14) 100%);
+  --od-damask-bar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none'%3E%3Cpath d='M32 2 C41 12 46 21 62 32 C46 43 41 52 32 62 C23 52 18 43 2 32 C18 21 23 12 32 2 Z' stroke='rgba(255,255,255,0.22)' stroke-width='1.1'/%3E%3Cpath d='M32 9 C38 17 42 23 53 32 C42 41 38 47 32 55 C26 47 22 41 11 32 C22 23 26 17 32 9 Z' fill='rgba(255,255,255,0.08)' stroke='rgba(0,0,0,0.14)' stroke-width='0.8'/%3E%3Cpath d='M30.4 20 H33.6 V29.4 H43 V34.6 H33.6 V44 H30.4 V34.6 H21 V29.4 H30.4 Z' fill='rgba(255,255,255,0.16)'/%3E%3Ccircle cx='32' cy='15.5' r='2.1' fill='rgba(255,255,255,0.19)'/%3E%3Ccircle cx='32' cy='48.5' r='2.1' fill='rgba(255,255,255,0.19)'/%3E%3Ccircle cx='15.5' cy='32' r='2.1' fill='rgba(255,255,255,0.19)'/%3E%3Ccircle cx='48.5' cy='32' r='2.1' fill='rgba(255,255,255,0.19)'/%3E%3C/g%3E%3C/svg%3E");
+  --od-damask-subtle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none'%3E%3Cpath d='M32 2 C41 12 46 21 62 32 C46 43 41 52 32 62 C23 52 18 43 2 32 C18 21 23 12 32 2 Z' stroke='rgba(169,129,52,0.12)' stroke-width='1'/%3E%3Cpath d='M32 10 C38 18 42 23 52 32 C42 41 38 46 32 54 C26 46 22 41 12 32 C22 23 26 18 32 10 Z' fill='rgba(169,129,52,0.035)'/%3E%3Cpath d='M30.6 22 H33.4 V30 H41.4 V34 H33.4 V42 H30.6 V34 H22.6 V30 H30.6 Z' fill='rgba(169,129,52,0.08)'/%3E%3C/g%3E%3C/svg%3E");
+  box-sizing: border-box;
+  font-family: var(--od-font-book);
+  color: var(--od-ink);
+  background: var(--od-bg);
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+  border: 1px solid var(--od-border);
+  border-radius: 10px;
+  box-shadow: var(--od-shadow);
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+#salterio-app.has-chant-dock {
+  padding-bottom: 270px;
+}
+#salterio-app *,
+#salterio-app *::before,
+#salterio-app *::after {
+  box-sizing: border-box;
+}
+#salterio-app .od-icon-btn,
+#salterio-app .od-pill-btn {
+  appearance: none;
+  border: 1px solid var(--od-border);
+  background: var(--od-surface);
+  color: var(--od-ink);
+  font-family: var(--od-font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  line-height: 1.25;
+}
+#salterio-app .od-icon-btn:hover,
+#salterio-app .od-pill-btn:hover {
+  background: var(--od-surface-2);
+  border-color: var(--od-muted);
+}
+#salterio-app .od-pill-btn.is-active {
+  background-color: var(--od-pill-active-bg);
+  background-image: var(--od-damask-sheen), var(--od-damask-tab);
+  background-size: 100% 100%, 26px 26px;
+  background-repeat: no-repeat, repeat;
+  border-color: var(--od-pill-active-bg);
+  color: #ffffff;
+}
+#salterio-app .od-svg-sym {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  max-width: none;
+  vertical-align: -0.13em;
+  color: var(--od-rubric);
+  flex-shrink: 0;
+}
+#salterio-app .od-svg-cross {
+  width: 0.78em;
+  height: 0.78em;
+  margin: 0 0.16em;
+  vertical-align: -0.11em;
+}
+#salterio-app .od-office-title .od-svg-cross {
+  width: 0.68em;
+  height: 0.68em;
+  margin: 0;
+  vertical-align: 0;
+}
+#salterio-app .od-svg-doxology {
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 0.24em;
+  vertical-align: -0.05em;
+}
+#salterio-app .od-sung-note {
+  color: var(--od-rubric);
+  font-family: var(--od-font-ui);
+  font-size: 0.85em;
+  margin-right: 5px;
+}
+#salterio-app .od-psalm-card {
+  margin: 0 0 14px;
+  padding: 0;
+  background: var(--od-surface);
+  border: 1px solid var(--od-border);
+  border-left: 4px solid var(--od-rubric);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#salterio-app .od-psalm-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  text-align: left;
+  color: inherit;
+}
+#salterio-app .od-fold-title-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#salterio-app .od-fold-kicker {
+  font-family: var(--od-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--od-muted);
+}
+#salterio-app .od-fold-pill {
+  font-family: var(--od-font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--od-ink);
+  background: var(--od-bg);
+  border: 1px solid var(--od-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#salterio-app .od-psalm-
+#salterio-app .od-psalm-card:not(.is-open) .od-psalm-
+#salterio-app .od-psalm-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--od-border);
+}
+#salterio-app .od-psalm-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+#salterio-app .od-psalm-heading {
+  margin: 0;
+  font-family: var(--od-font-book);
+  font-size: calc(21px * var(--od-font-scale));
+  font-weight: 700;
+  color: var(--od-rubric);
+}
+#salterio-app .od-psalm-meta {
+  font-family: var(--od-font-ui);
+  font-size: 12px;
+  color: var(--od-muted);
+  font-weight: 500;
+}
+#salterio-app .od-psalm-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--od-font-ui);
+}
+#salterio-app .od-psalm-selectors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#salterio-app .od-psalm-select {
+  flex: 1 1 210px;
+  min-width: 170px;
+  max-width: 100%;
+  padding: 6px 9px;
+  font-family: var(--od-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--od-border);
+  border-radius: 6px;
+  background: var(--od-bg);
+  color: var(--od-ink);
+}
+#salterio-app .od-tone-select {
+  flex: 0 1 200px;
+  min-width: 155px;
+}
+#salterio-app .od-psalm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#salterio-app .od-psalm-inst-cta {
+  font-weight: 700;
+  border-color: var(--od-rubric);
+  color: var(--od-rubric);
+}
+#salterio-app .od-psalm-inst-cta.is-active {
+  background: var(--od-rubric);
+  border-color: var(--od-rubric);
+  color: #ffffff;
+}
+#salterio-app .od-score-wrap {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 6px 0 10px;
+  margin: 4px 0 10px;
+  overflow-x: auto;
+  color: var(--od-ink);
+}
+#salterio-app .od-score-label {
+  font-family: var(--od-font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--od-muted);
+  margin-bottom: 4px;
+}
+#salterio-app .od-score-svg {
+  color: var(--od-ink);
+  background: transparent;
+}
+#salterio-app .od-score-svg svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--od-ink);
+  fill: currentColor;
+  background: transparent;
+}
+#salterio-app .od-score-svg svg text,
+#salterio-app .od-score-svg svg tspan {
+  fill: var(--od-ink);
+}
+#salterio-app .od-music-player-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+  padding: 5px 8px;
+  background: var(--od-surface-2);
+  border: 1px solid var(--od-border);
+  border-radius: 6px;
+  font-family: var(--od-font-ui);
+  color: var(--od-ink);
+}
+#salterio-app .od-mp-btn {
+  appearance: none;
+  padding: 3px 9px;
+  font-family: var(--od-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--od-border);
+  border-radius: 5px;
+  background: var(--od-bg);
+  color: var(--od-ink);
+  cursor: pointer;
+  line-height: 1.3;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+#salterio-app .od-mp-btn:hover {
+  background: var(--od-surface);
+  border-color: var(--od-muted);
+}
+#salterio-app .od-mp-btn.is-playing {
+  background-color: var(--od-rubric);
+  background-image: var(--od-damask-sheen), var(--od-damask-tab);
+  background-size: 100% 100%, 26px 26px;
+  background-repeat: no-repeat, repeat;
+  border-color: var(--od-rubric);
+  color: #ffffff;
+}
+#salterio-app .od-mp-chords-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--od-ink);
+  cursor: pointer;
+  user-select: none;
+}
+#salterio-app .od-mp-chords-lbl input {
+  margin: 0;
+  cursor: pointer;
+}
+#salterio-app .od-mp-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--od-muted);
+  font-style: italic;
+}
+#salterio-app .od-score-svg svg g.note,
+#salterio-app .od-score-svg svg g.harm {
+  cursor: pointer;
+}
+#salterio-app .od-score-svg svg g.note.od-note-playing,
+#salterio-app .od-score-svg svg g.note.od-note-playing use,
+#salterio-app .od-score-svg svg g.note.od-note-playing path {
+  fill: var(--od-note-hi) !important;
+  stroke: var(--od-note-hi) !important;
+}
+#salterio-app .od-score-svg svg g.harm.od-harm-playing text,
+#salterio-app .od-score-svg svg g.harm.od-harm-playing tspan {
+  fill: var(--od-harm-hi) !important;
+}
+#salterio-app .od-score-loading {
+  font-family: var(--od-font-ui);
+  font-size: 12px;
+  color: var(--od-muted);
+  padding: 8px 4px;
+  font-style: italic;
+}
+#salterio-app .od-antiphon-block {
+  margin: 10px 0 12px;
+  padding: 8px 12px;
+  background: var(--od-surface-2);
+  border: 1px solid var(--od-border);
+  border-left: 3px solid var(--od-rubric);
+  border-radius: 6px;
+}
+#salterio-app .od-antiphon-block.is-score-open {
+  padding-bottom: 10px;
+}
+#salterio-app .od-antiphon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+#salterio-app .od-antiphon-label {
+  font-family: var(--od-font-book);
+  font-style: italic;
+  font-weight: 700;
+  font-size: calc(14.5px * var(--od-font-scale));
+  color: var(--od-rubric);
+  margin: 0;
+}
+#salterio-app .od-ant-inline-play {
+  appearance: none;
+  padding: 2px 9px;
+  font-family: var(--od-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--od-border);
+  border-radius: 999px;
+  background: var(--od-bg);
+  color: var(--od-ink);
+  cursor: pointer;
+  line-height: 1.4;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+#salterio-app .od-ant-inline-play:hover {
+  background: var(--od-surface);
+  border-color: var(--od-muted);
+}
+#salterio-app .od-ant-inline-play.is-playing {
+  background-color: var(--od-rubric);
+  background-image: var(--od-damask-sheen), var(--od-damask-tab);
+  background-size: 100% 100%, 26px 26px;
+  background-repeat: no-repeat, repeat;
+  border-color: var(--od-rubric);
+  color: #ffffff;
+}
+#salterio-app .od-ant-score-wrap {
+  margin: 2px 0 4px;
+  padding: 2px 0 4px;
+}
+#salterio-app .od-antiphon-text {
+  font-size: calc(17.5px * var(--od-font-scale));
+  font-weight: 600;
+  line-height: 1.45;
+}
+#salterio-app .od-antiphon-text.is-subtext {
+  font-size: calc(14.5px * var(--od-font-scale));
+  font-weight: 500;
+  color: var(--od-muted);
+  font-style: italic;
+  margin-top: 2px;
+}
+#salterio-app .od-psalm-verses {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+#salterio-app .od-psalm-verse {
+  display: grid;
+  grid-template-columns: 1.65em 1fr;
+  column-gap: 0.35em;
+  align-items: baseline;
+  font-size: calc(18.5px * var(--od-font-scale));
+  line-height: 1.5;
+}
+#salterio-app .od-psalm-vnum {
+  font-family: var(--od-font-ui);
+  font-size: 0.62em;
+  font-weight: 600;
+  color: var(--od-muted);
+  text-align: right;
+  padding-right: 0.22em;
+  user-select: none;
+}
+#salterio-app .od-psalm-vtext {
+  white-space: pre-line;
+  font-weight: 400;
+}
+#salterio-app .od-half-line {
+  display: block;
+  padding: 2px 6px;
+  margin: 1px -6px;
+  border-radius: 5px;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+#salterio-app .od-half-line.is-part-b {
+  padding-left: 1.15em;
+}
+#salterio-app .od-part-tag {
+  display: none;
+  font-family: var(--od-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--od-rubric);
+  background: rgba(155, 28, 49, 0.09);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-right: 6px;
+  vertical-align: 1px;
+  user-select: none;
+}
+#salterio-app.is-inst-mode .od-part-tag {
+  display: inline-block;
+}
+#salterio-app.is-inst-mode .od-half-line {
+  cursor: pointer;
+}
+#salterio-app .od-half-line.is-step-ready {
+  background: var(--od-surface-2);
+  box-shadow: inset 3px 0 0 var(--od-rubric);
+}
+#salterio-app .od-seg-hold,
+#salterio-app .od-seg-release {
+  border-radius: 4px;
+  padding: 1px 2px;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+#salterio-app .od-half-line.is-holding .od-seg-hold,
+#salterio-app .od-chant-phrase-bar.is-holding .od-seg-hold {
+  background: var(--od-hold-bg);
+  box-shadow: 0 0 0 1px var(--od-note-hi);
+}
+#salterio-app .od-half-line.is-releasing .od-seg-release,
+#salterio-app .od-chant-phrase-bar.is-releasing .od-seg-release {
+  background: var(--od-rel-bg);
+  box-shadow: 0 0 0 1px var(--od-harm-hi);
+}
+#salterio-app .od-chant-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 26px);
+  width: min(760px, calc(100vw - 16px));
+  z-index: 9999;
+  background: linear-gradient(180deg, #fcf6e7 0%, #f5ebd4 54%, #ede0c0 100%);
+  color: #241911;
+  border: 1.5px solid #b58d3d;
+  border-radius: 16px;
+  padding: 12px 18px 15px;
+  box-shadow:
+    inset 0 0 0 4px rgba(252, 246, 231, 0.88),
+    inset 0 0 0 5px rgba(155, 28, 49, 0.28),
+    0 16px 40px rgba(34, 21, 10, 0.24),
+    0 3px 10px rgba(34, 21, 10, 0.10);
+  font-family: var(--od-font-ui);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: manipulation;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#salterio-app .od-chant-dock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--od-damask-subtle);
+  background-size: 64px 64px;
+  pointer-events: none;
+  z-index: 0;
+}
+#salterio-app .od-chant-dock > *:not(.od-psalter-corner):not(.od-psalter-doodle) {
+  position: relative;
+  z-index: 1;
+}
+#salterio-app .od-chant-dock * {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+#salterio-app .od-psalter-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  color: #b58d3d;
+  pointer-events: none;
+  z-index: 2;
+}
+#salterio-app .od-psalter-corner.is-tl { top: 5px; left: 5px; }
+#salterio-app .od-psalter-corner.is-tr { top: 5px; right: 5px; transform: scaleX(-1); }
+#salterio-app .od-psalter-corner.is-bl { bottom: 5px; left: 5px; transform: scaleY(-1); }
+#salterio-app .od-psalter-corner.is-br { bottom: 5px; right: 5px; transform: scale(-1, -1); }
+#salterio-app .od-psalter-corner-leaf {
+  fill: #9b1c31;
+  opacity: 0.78;
+}
+#salterio-app .od-psalter-doodle {
+  position: absolute;
+  right: 22px;
+  left: auto;
+  bottom: 8px;
+  width: 82px;
+  height: auto;
+  pointer-events: none;
+  z-index: 2;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  opacity: 0.94;
+  filter: drop-shadow(0 2px 4px rgba(52, 30, 12, 0.16));
+}
+#salterio-app .od-chant-progress {
+  height: 3px;
+  background: rgba(169, 129, 52, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0 16px 8px;
+}
+#salterio-app .od-chant-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8e171b 0%, #c99734 100%);
+  border-radius: 999px;
+  transition: width 0.28s ease;
+}
+#salterio-app .od-chant-note-stage {
+  position: relative;
+  width: 100%;
+  height: 62px;
+  margin: 4px 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  pointer-events: none;
+}
+#salterio-app .od-staff-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 2%, #000 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 2%, #000 96%, transparent 100%);
+}
+#salterio-app .od-staff-lines span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(155, 28, 49, 0.42);
+}
+#salterio-app .od-staff-clef {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  width: 28px;
+  height: 62px;
+  color: rgba(88, 28, 30, 0.62);
+  pointer-events: none;
+  z-index: 1;
+}
+#salterio-app .od-note-ribbon-svg {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 300px);
+  height: 62px;
+  display: block;
+  overflow: visible;
+}
+#salterio-app .od-note-ghost-ledger {
+  stroke: rgba(155, 28, 49, 0.28);
+  stroke-width: 1;
+}
+#salterio-app .od-note-ghost-bar {
+  stroke: rgba(74, 52, 34, 0.34);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+#salterio-app .od-note-ghost {
+  stroke: rgba(74, 52, 34, 0.36);
+  fill: rgba(212, 165, 68, 0.08);
+  stroke-width: 1.25;
+  stroke-linejoin: miter;
+  opacity: 0.72;
+  transition: opacity 0.25s ease;
+}
+#salterio-app .od-live-note {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  transform: scale(0.84);
+  color: #21150e;
+  transition: opacity 0.16s ease-out, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#salterio-app .od-live-note.is-sounding {
+  opacity: 1;
+  transform: scale(1);
+}
+#salterio-app .od-live-note.is-fading {
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 0.52s ease-out, transform 0.52s ease-out;
+}
+#salterio-app .od-live-halo {
+  fill: rgba(212, 165, 68, 0.24);
+}
+#salterio-app .od-live-ledger {
+  stroke: rgba(155, 28, 49, 0.56);
+  stroke-width: 1.1;
+}
+#salterio-app .od-live-head-hold {
+  fill: rgba(212, 165, 68, 0.32);
+  stroke: #8e171b;
+  stroke-width: 1.9;
+  stroke-linejoin: miter;
+}
+#salterio-app .od-neume-bar {
+  stroke: #8e171b;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+}
+#salterio-app .od-live-head-half {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linejoin: miter;
+}
+#salterio-app .od-live-head {
+  fill: currentColor;
+}
+#salterio-app .od-live-stem {
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+}
+#salterio-app .od-live-flag {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+}
+#salterio-app .od-live-acc {
+  fill: #9b1c31;
+  font-family: var(--od-font-book);
+  font-size: 13px;
+  font-weight: 700;
+}
+#salterio-app .od-chant-tools-sep {
+  display: inline-block;
+  width: 1px;
+  height: 15px;
+  background: rgba(169, 129, 52, 0.42);
+  margin: 0 2px;
+}
+#salterio-app .od-chant-phrase-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 6px;
+  margin: 2px 0 4px;
+  background: transparent;
+  border: none;
+  font-family: var(--od-font-book);
+  font-size: 16.5px;
+  line-height: 1.32;
+  color: #241911;
+  text-align: center;
+}
+#salterio-app .od-chant-phrase-bar.is-done {
+  font-family: var(--od-font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5f4b36;
+}
+#salterio-app .od-chant-phrase-bar.is-holding .od-seg-hold {
+  background: rgba(212, 165, 68, 0.24);
+  box-shadow: 0 0 0 1px rgba(181, 141, 61, 0.62);
+}
+#salterio-app .od-chant-phrase-bar.is-releasing .od-seg-release {
+  background: rgba(155, 28, 49, 0.18);
+  box-shadow: 0 0 0 1px rgba(155, 28, 49, 0.45);
+}
+#salterio-app .od-chant-phrase-bar.is-antiphon-playing .od-seg-hold {
+  background: rgba(212, 165, 68, 0.22);
+  box-shadow: 0 0 0 1px rgba(181, 141, 61, 0.56);
+}
+#salterio-app .od-antiphon-block[data-od-step] {
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+#salterio-app .od-antiphon-block.is-step-ready {
+  box-shadow: inset 3.5px 0 0 #b58d3d;
+}
+#salterio-app .od-antiphon-block.is-antiphon-playing {
+  background: rgba(212, 165, 68, 0.14);
+  box-shadow: inset 4px 0 0 #8e171b;
+}
+#salterio-app .od-part-badge {
+  flex-shrink: 0;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  font-family: var(--od-font-book);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fae6b1;
+  background: linear-gradient(145deg, #9b1c31 0%, #731122 100%);
+  border: 1.5px solid #d4a64a;
+  box-shadow: inset 0 0 0 1px rgba(250, 230, 177, 0.32);
+}
+#salterio-app .od-chant-phrase-txt {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+#salterio-app .od-chant-opts-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 2px 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(169, 129, 52, 0.34);
+}
+#salterio-app .od-chant-chip {
+  appearance: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--od-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid rgba(169, 129, 52, 0.48);
+  background: rgba(255, 250, 238, 0.85);
+  color: #3c2a1a;
+  cursor: pointer;
+  line-height: 1.25;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+#salterio-app .od-chant-chip:hover {
+  background: rgba(212, 165, 68, 0.18);
+}
+#salterio-app .od-chant-chip.is-active {
+  background: #8e171b;
+  border-color: #d4a64a;
+  color: #fae6b1;
+}
+#salterio-app .od-chant-dock.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+#salterio-app .od-chant-dock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 2px;
+}
+#salterio-app .od-chant-status {
+  font-family: var(--od-font-book);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  color: #8e171b;
+}
+#salterio-app .od-chant-meta {
+  font-variant: normal;
+  font-style: italic;
+  font-weight: 500;
+  color: #5f4b36;
+  margin-left: 5px;
+}
+#salterio-app .od-chant-mini-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#salterio-app .od-chant-mini-tools .od-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 13px;
+  background: rgba(255, 250, 238, 0.82);
+  border: 1px solid rgba(169, 129, 52, 0.48);
+  color: #3c2a1a;
+}
+#salterio-app .od-chant-mini-tools .od-icon-btn:hover {
+  background: rgba(212, 165, 68, 0.18);
+}
+#salterio-app .od-chant-mini-tools .od-icon-btn.is-playing,
+#salterio-app .od-chant-mini-tools .od-icon-btn.is-active {
+  background: #8e171b;
+  border-color: #c99734;
+  color: #fae6b1;
+}
+#salterio-app .od-chant-mini-tools .od-icon-btn.is-locked {
+  opacity: 0.36;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+#salterio-app .od-chant-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 7px 10px;
+  margin: 4px 0 6px;
+  background: rgba(255, 251, 240, 0.78);
+  border: 1px solid rgba(169, 129, 52, 0.42);
+  border-radius: 10px;
+  color: #4f3d2b;
+}
+#salterio-app .od-chant-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 4px;
+}
+#salterio-app .od-chant-orb {
+  position: relative;
+  appearance: none;
+  flex: 0 0 auto;
+  width: 82px;
+  height: 82px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #fffaf0;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#salterio-app .od-chant-orb * {
+  pointer-events: none;
+}
+#salterio-app .od-chant-orb:focus-visible {
+  box-shadow: 0 0 0 3px rgba(155, 28, 49, 0.34);
+}
+#salterio-app .od-orb-wave,
+#salterio-app .od-orb-bloom {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(196, 152, 66, 0.36);
+  opacity: 0;
+  transform: scale(0.92);
+}
+#salterio-app .od-chant-orb:not(.is-holding):not(.is-releasing):not(.is-done) .od-orb-wave-1 {
+  animation: od-orb-idle-breath 4.4s ease-in-out infinite;
+}
+#salterio-app .od-chant-orb.is-holding .od-orb-wave {
+  border-color: rgba(185, 38, 62, 0.44);
+  animation: od-orb-exhale 2.4s ease-out infinite;
+}
+#salterio-app .od-chant-orb.is-holding .od-orb-wave-2 {
+  animation-delay: 0.8s;
+}
+#salterio-app .od-chant-orb.is-holding .od-orb-wave-3 {
+  animation-delay: 1.6s;
+}
+#salterio-app .od-chant-orb.is-releasing .od-orb-wave {
+  border-color: rgba(212, 165, 68, 0.56);
+  animation: od-orb-inhale 1.15s ease-in-out infinite;
+}
+#salterio-app .od-chant-orb.is-releasing .od-orb-wave-2 {
+  animation-delay: 0.38s;
+}
+#salterio-app .od-chant-orb.is-releasing .od-orb-wave-3 {
+  animation-delay: 0.76s;
+}
+#salterio-app .od-chant-orb.is-releasing .od-orb-bloom {
+  border-color: rgba(235, 198, 112, 0.78);
+  animation: od-orb-bloom 0.65s ease-out forwards;
+}
+#salterio-app .od-orb-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+#salterio-app .od-orb-track {
+  stroke: rgba(148, 125, 86, 0.22);
+  stroke-width: 2.2;
+}
+#salterio-app .od-orb-air-arc {
+  stroke: rgba(196, 150, 62, 0.76);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  transition: stroke 0.22s ease;
+}
+#salterio-app .od-chant-orb.is-holding .od-orb-air-arc {
+  stroke: #d4943a;
+  filter: drop-shadow(0 0 4px rgba(212, 148, 58, 0.5));
+}
+#salterio-app .od-chant-orb.is-releasing .od-orb-air-arc {
+  stroke: #e5b756;
+  filter: drop-shadow(0 0 6px rgba(229, 183, 86, 0.65));
+}
+#salterio-app .od-orb-core {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 36% 28%, #2f4d82 0%, #1d3259 58%, #101e38 100%);
+  border: 1.5px solid rgba(220, 180, 96, 0.65);
+  box-shadow:
+    0 8px 20px rgba(24, 18, 10, 0.30),
+    inset 0 2px 5px rgba(255, 245, 214, 0.24),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.38);
+  transform: scale(var(--orb-scale, 1));
+  transition: background 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease, filter 0.2s ease;
+  will-change: transform;
+}
+#salterio-app .od-chant-orb:not(.is-holding):not(.is-releasing):not(.is-done):hover .od-orb-core {
+  filter: brightness(1.08);
+}
+#salterio-app .od-chant-orb:not(.is-holding):not(.is-releasing):not(.is-done) .od-orb-core {
+  animation: od-orb-meditate 4.4s ease-in-out infinite;
+}
+#salterio-app .od-chant-orb.is-holding .od-orb-core {
+  background: radial-gradient(circle at 46% 42%, #b5243b 0%, #861527 58%, #520a16 100%);
+  border-color: rgba(242, 200, 114, 0.72);
+  box-shadow:
+    0 3px 12px rgba(134, 21, 39, 0.38),
+    inset 0 5px 14px rgba(0, 0, 0, 0.44),
+    inset 0 -2px 6px rgba(246, 210, 134, 0.22);
+}
+#salterio-app .od-chant-orb.is-releasing .od-orb-core {
+  background: radial-gradient(circle at 38% 30%, #ecc366 0%, #b53445 48%, #771323 100%);
+  border-color: rgba(255, 232, 168, 0.9);
+  box-shadow:
+    0 10px 26px rgba(196, 145, 48, 0.38),
+    inset 0 2px 8px rgba(255, 248, 224, 0.48),
+    inset 0 -4px 10px rgba(68, 8, 18, 0.34);
+}
+#salterio-app .od-chant-orb.is-note-pulse .od-orb-core {
+  animation: od-orb-note-pulse 0.28s ease-out;
+}
+#salterio-app .od-chant-orb.is-done .od-orb-core {
+  background: radial-gradient(circle at 36% 28%, #3c4f6e 0%, #24324a 68%, #151f30 100%);
+}
+#salterio-app .od-orb-pleats {
+  width: 44px;
+  height: 44px;
+  display: block;
+  transform: scale(var(--pleat-scale, 1));
+  will-change: transform;
+}
+#salterio-app .od-orb-pleat {
+  stroke: rgba(249, 232, 188, 0.28);
+  stroke-width: 1.15;
+  transition: stroke 0.24s ease;
+}
+#salterio-app .od-orb-pleat-1 {
+  stroke: rgba(249, 232, 188, 0.46);
+}
+#salterio-app .od-orb-rosette,
+#salterio-app .od-orb-rosette-dia {
+  stroke: rgba(249, 232, 188, 0.34);
+  stroke-width: 1;
+  transition: stroke 0.24s ease;
+}
+#salterio-app .od-chant-orb.is-holding .od-orb-pleat,
+#salterio-app .od-chant-orb.is-holding .od-orb-rosette,
+#salterio-app .od-chant-orb.is-holding .od-orb-rosette-dia {
+  stroke: rgba(252, 236, 198, 0.56);
+}
+#salterio-app .od-chant-orb.is-releasing .od-orb-pleat,
+#salterio-app .od-chant-orb.is-releasing .od-orb-rosette,
+#salterio-app .od-chant-orb.is-releasing .od-orb-rosette-dia {
+  stroke: rgba(255, 246, 220, 0.78);
+}
+#salterio-app .od-orb-vents {
+  stroke: rgba(249, 232, 188, 0.24);
+  stroke-width: 1.15;
+}
+#salterio-app .od-orb-nucleus {
+  fill: rgba(248, 233, 192, 0.88);
+  transition: fill 0.2s ease, transform 0.2s ease;
+  transform-origin: 32px 32px;
+}
+#salterio-app .od-chant-orb.is-holding .od-orb-nucleus {
+  fill: #fde6aa;
+  transform: scale(1.22);
+}
+#salterio-app .od-chant-orb.is-releasing .od-orb-nucleus {
+  fill: #fffaf0;
+  transform: scale(1.36);
+}
+#salterio-app .od-orb-done-ico {
+  width: 24px;
+  height: 24px;
+  color: #f7e6b8;
+  display: block;
+}
+#salterio-app .od-chant-orb.is-antiphon {
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+}
+#salterio-app .od-chant-orb.is-antiphon.is-antiphon-playing {
+  cursor: default;
+}
+#salterio-app .od-orb-diamond-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#salterio-app .od-orb-diamond-track {
+  stroke: rgba(169, 129, 52, 0.26);
+  stroke-width: 2.4;
+  stroke-linejoin: miter;
+}
+#salterio-app .od-orb-diamond-prog {
+  stroke: #c99634;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: miter;
+  filter: drop-shadow(0 0 4px rgba(212, 165, 68, 0.45));
+  transition: stroke 0.22s ease;
+}
+#salterio-app .od-chant-orb.is-antiphon-playing .od-orb-diamond-prog {
+  stroke: #e8bc5a;
+  filter: drop-shadow(0 0 6px rgba(232, 188, 90, 0.72));
+}
+#salterio-app .od-orb-diamond-wave {
+  position: absolute;
+  inset: 14px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(196, 152, 66, 0.42);
+  transform: rotate(45deg) scale(0.95);
+  opacity: 0;
+}
+#salterio-app .od-chant-orb.is-antiphon:not(.is-antiphon-playing) .od-orb-diamond-wave {
+  animation: od-orb-diamond-idle 3.6s ease-in-out infinite;
+}
+#salterio-app .od-chant-orb.is-antiphon-playing .od-orb-diamond-wave {
+  border-color: rgba(232, 188, 90, 0.65);
+  animation: od-orb-diamond-pulse 1.9s ease-out infinite;
+}
+#salterio-app .od-orb-diamond-core {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 9px;
+  transform: rotate(45deg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #b8263d 0%, #891527 56%, #590b17 100%);
+  border: 1.5px solid rgba(235, 198, 112, 0.8);
+  box-shadow:
+    inset 0 0 0 2px rgba(250, 230, 177, 0.22),
+    0 6px 18px rgba(34, 18, 8, 0.28);
+  transition: filter 0.2s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+#salterio-app .od-chant-orb.is-antiphon:not(.is-antiphon-playing):hover .od-orb-diamond-core {
+  filter: brightness(1.08);
+  transform: rotate(45deg) scale(1.04);
+}
+#salterio-app .od-chant-orb.is-antiphon-playing .od-orb-diamond-core {
+  background: linear-gradient(135deg, #c9334b 0%, #991a2d 55%, #660d1c 100%);
+  border-color: rgba(255, 224, 146, 0.92);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 236, 178, 0.34),
+    0 6px 22px rgba(201, 150, 52, 0.38);
+}
+#salterio-app .od-chant-orb.is-antiphon.is-note-pulse .od-orb-diamond-core {
+  animation: od-orb-note-pulse 0.26s ease-out;
+}
+#salterio-app .od-orb-diamond-ico {
+  width: 26px;
+  height: 26px;
+  color: #fae6b1;
+  transform: rotate(-45deg);
+  display: block;
+}
+#salterio-app .od-orb-diamond-ico.is-playing {
+  display: none;
+  filter: drop-shadow(0 0 4px rgba(255, 236, 178, 0.55));
+}
+#salterio-app .od-chant-orb.is-antiphon-playing .od-orb-diamond-ico.is-idle {
+  display: none;
+}
+#salterio-app .od-chant-orb.is-antiphon-playing .od-orb-diamond-ico.is-playing {
+  display: block;
+}
+@keyframes od-orb-diamond-idle {
+  0%, 100% { transform: rotate(45deg) scale(0.95); opacity: 0.22; }
+  50% { transform: rotate(45deg) scale(1.16); opacity: 0.55; }
+}
+@keyframes od-orb-diamond-pulse {
+  0% { transform: rotate(45deg) scale(0.95); opacity: 0.72; }
+  100% { transform: rotate(45deg) scale(1.42); opacity: 0; }
+}
+@keyframes od-orb-meditate {
+  0%, 100% { transform: scale(0.985); }
+  50% { transform: scale(1.028); }
+}
+@keyframes od-orb-idle-breath {
+  0%, 100% { transform: scale(0.96); opacity: 0.18; }
+  50% { transform: scale(1.18); opacity: 0.46; }
+}
+@keyframes od-orb-exhale {
+  0% { transform: scale(0.92); opacity: 0.56; }
+  100% { transform: scale(1.54); opacity: 0; }
+}
+@keyframes od-orb-inhale {
+  0% { transform: scale(1.48); opacity: 0; }
+  35% { opacity: 0.58; }
+  100% { transform: scale(0.88); opacity: 0; }
+}
+@keyframes od-orb-bloom {
+  0% { transform: scale(0.9); opacity: 0.85; }
+  100% { transform: scale(1.62); opacity: 0; }
+}
+@keyframes od-orb-note-pulse {
+  0% { filter: brightness(1.32); }
+  100% { filter: brightness(1); }
+}
+#salterio-app .od-pmark {
+  color: var(--od-rubric);
+  font-weight: 700;
+}
+#salterio-app .od-psalm-gloria {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--od-border);
+  font-size: calc(18px * var(--od-font-scale));
+  line-height: 1.48;
+  white-space: pre-line;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.44em;
+}
+#salterio-app .od-psalm-gloria-icon {
+  padding-top: 0.28em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+#salterio-app .od-psalm-gloria-icon .od-svg-doxology {
+  margin-right: 0;
+}
+#salterio-app .od-psalm-note {
+  font-family: var(--od-font-ui);
+  font-size: 12px;
+  color: var(--od-muted);
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#salterio-app .od-reading-
+#salterio-app .od-reading-body p {
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--od-ink);
+  margin: 0 0 0.55em;
+}
+#salterio-app .od-reading-body div,
+#salterio-app .od-reading-body span,
+#salterio-app .od-reading-body li,
+#salterio-app .od-reading-body blockquote,
+#salterio-app .od-reading-body em,
+#salterio-app .od-reading-body i,
+#salterio-app .od-reading-body b,
+#salterio-app .od-reading-body strong,
+#salterio-app .od-reading-body h1,
+#salterio-app .od-reading-body h2,
+#salterio-app .od-reading-body h3,
+#salterio-app .od-reading-body h4,
+#salterio-app .od-reading-body h5,
+#salterio-app .od-reading-body h6 {
+  color: inherit;
+}
+#salterio-app .od-reading-body p:last-child {
+  margin-bottom: 0;
+}
+#salterio-app .od-reading-body sup {
+  position: relative;
+  top: -0.45em;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  display: inline;
+  font-family: var(--od-font-ui);
+  font-size: 0.62em;
+  font-weight: 700;
+  color: var(--od-rubric);
+  margin: 0 0.18em 0 0;
+  padding: 0;
+  vertical-align: baseline;
+  line-height: 0;
+  white-space: nowrap;
+}
+#salterio-app .od-opt-wrap {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#salterio-app .od-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 0;
+}
+#salterio-app .od-skel-line {
+  height: 13px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--od-surface) 25%, var(--od-surface-2) 50%, var(--od-surface) 75%);
+  background-size: 200% 100%;
+  animation: od-shimmer 1.4s infinite linear;
+}
+#salterio-app .od-skel-line.w-95 { width: 95%; }
+#salterio-app .od-skel-line.w-85 { width: 85%; }
+#salterio-app .od-skel-line.w-65 { width: 65%; }
+@keyframes od-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+#salterio-app .od-error-box {
+  font-family: var(--od-font-ui);
+  font-size: 13px;
+  color: var(--od-rubric);
+  background: var(--od-surface);
+  border: 1px solid var(--od-border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#salterio-app .od-ext-link {
+  color: var(--od-season);
+  font-weight: 600;
+  text-decoration: none;
+}
+#salterio-app .od-ext-link:hover {
+  text-decoration: underline;
+}
+#salterio-app .od-footer-meta {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--od-border);
+  font-family: var(--od-font-ui);
+  font-size: 11.5px;
+  color: var(--od-muted);
+  text-align: center;
+}
+@media (max-width: 620px) {
+  #salterio-app {
+    padding: 14px 14px 24px;
+    border-radius: 6px;
+  }
+  #salterio-app .od-psalm-top {
+    padding: 12px 13px;
+  }
+  #salterio-app .od-psalm-body,
+  #salterio-app .od-hymn-body,
+  #salterio-app .od-opt-read-body,
+  #salterio-app .od-reading-card.is-open .od-reading-
+  #salterio-app .od-psalm-select,
+  #salterio-app .od-tone-select {
+    flex: 1 1 100%;
+    min-height: 40px;
+    font-size: 15px;
+  }
+  #salterio-app .od-chant-dock {
+    padding: 10px 12px 12px;
+    border-radius: 14px;
+  }
+  #salterio-app .od-psalter-corner {
+    width: 16px;
+    height: 16px;
+  }
+  #salterio-app .od-chant-phrase-bar {
+    font-size: 15px;
+    padding: 3px 4px;
+  }
+  #salterio-app .od-chant-chip {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 5px 8px;
+  }
+  #salterio-app .od-chant-orb {
+    width: 76px;
+    height: 76px;
+  }
+  #salterio-app .od-orb-core {
+    width: 60px;
+    height: 60px;
+  }
+  #salterio-app .od-chant-orb.is-antiphon {
+    width: 78px;
+    height: 78px;
+  }
+  #salterio-app .od-orb-diamond-core {
+    width: 46px;
+    height: 46px;
+  }
+  #salterio-app .od-psalter-doodle {
+    right: 12px;
+    left: auto;
+    bottom: 6px;
+    width: 62px;
+  }
+  #salterio-app .od-ant-dock-scroll svg {
+    height: 86px;
+  }
+  #salterio-app .sl-step-btn,
+  #salterio-app .sl-fav-btn {
+    width: 42px;
+    height: 44px;
+  }
+  #salterio-app .sl-picker-trigger {
+    min-height: 44px;
+    padding: 6px 9px;
+  }
+  #salterio-app .sl-trigger-caret {
+    display: none;
+  }
+  #salterio-app .sl-picker-layer {
+    align-items: flex-end;
+    padding: 0;
+  }
+  #salterio-app .sl-picker-sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 18px 18px 0 0;
+    border-bottom: none;
+  }
+  #salterio-app .sl-psalm-grid {
+    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+    gap: 7px;
+  }
+  #salterio-app .sl-psalm-tile {
+    min-height: 54px;
+  }
+}
+#salterio-app[data-od-surface="paper"] {
+  --od-bg: #faf5e8;
+  --od-surface: #f4ecd8;
+  --od-surface-2: #ebe1c8;
+  --od-ink: #241c13;
+  --od-muted: #655744;
+  --od-border: #d9cca9;
+}
+#salterio-app[data-od-surface="night"] {
+  --od-bg: #12151a;
+  --od-surface: #1a1f26;
+  --od-surface-2: #222933;
+  --od-ink: #e8e6e1;
+  --od-muted: #9aa3b2;
+  --od-border: #2e3744;
+  --od-rubric: #e06c75;
+  --od-note-hi: var(--od-rubric);
+  --od-harm-hi: var(--od-rubric);
+  --od-hold-bg: rgba(224, 108, 117, 0.17);
+  --od-rel-bg: rgba(224, 108, 117, 0.27);
+  --od-damask-subtle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none'%3E%3Cpath d='M32 2 C41 12 46 21 62 32 C46 43 41 52 32 62 C23 52 18 43 2 32 C18 21 23 12 32 2 Z' stroke='rgba(226,194,117,0.09)' stroke-width='1'/%3E%3Cpath d='M32 10 C38 18 42 23 52 32 C42 41 38 46 32 54 C26 46 22 41 12 32 C22 23 26 18 32 10 Z' fill='rgba(226,194,117,0.025)'/%3E%3Cpath d='M30.6 22 H33.4 V30 H41.4 V34 H33.4 V42 H30.6 V34 H22.6 V30 H30.6 Z' fill='rgba(226,194,117,0.06)'/%3E%3C/g%3E%3C/svg%3E");
+  --od-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+#salterio-app[data-od-surface="night"] .od-reading-body,
+#salterio-app[data-od-surface="night"] .od-reading-body p,
+#salterio-app[data-od-surface="night"] .od-opt-prose,
+#salterio-app[data-od-surface="night"] .od-opt-prose p {
+  color: var(--od-ink);
+}
+#salterio-app[data-od-surface="night"] .od-reading-body sup {
+  color: var(--od-rubric);
+}
+#salterio-app[data-od-surface="night"] .od-score-svg {
+  background: transparent;
+  color: var(--od-ink);
+}
+#salterio-app[data-od-surface="night"] .od-score-svg svg,
+#salterio-app[data-od-surface="night"] .od-score-svg svg text,
+#salterio-app[data-od-surface="night"] .od-score-svg svg tspan {
+  color: var(--od-ink);
+  fill: var(--od-ink);
+}
+#salterio-app[data-od-surface="night"] .od-score-svg svg {
+  background: transparent;
+}
+#salterio-app[data-od-surface="night"] .od-staff-lines span {
+  background: rgba(218, 102, 114, 0.38);
+}
+#salterio-app[data-od-surface="night"] .od-staff-clef {
+  color: rgba(232, 198, 122, 0.62);
+}
+#salterio-app[data-od-surface="night"] .od-note-ghost {
+  stroke: rgba(232, 198, 122, 0.36);
+  fill: rgba(232, 198, 122, 0.08);
+}
+#salterio-app[data-od-surface="night"] .od-note-ghost-bar {
+  stroke: rgba(232, 198, 122, 0.32);
+}
+#salterio-app[data-od-surface="night"] .od-note-ghost-ledger {
+  stroke: rgba(218, 102, 114, 0.3);
+}
+#salterio-app[data-od-surface="night"] .od-live-head-hold {
+  fill: rgba(240, 196, 108, 0.24);
+  stroke: #f3cf7a;
+}
+#salterio-app[data-od-surface="night"] .od-neume-bar {
+  stroke: #f3cf7a;
+}
+#salterio-app[data-od-surface="night"] .od-live-head-half {
+  fill: transparent;
+  stroke: #f3cf7a;
+}
+#salterio-app[data-od-surface="night"] .od-live-note {
+  color: #f3cf7a;
+}
+#salterio-app[data-od-surface="night"] .od-live-ledger {
+  stroke: rgba(218, 102, 114, 0.56);
+}
+#salterio-app[data-od-surface="night"] .od-live-acc {
+  fill: #f08a92;
+}
+#salterio-app[data-od-surface="night"] .od-live-halo {
+  fill: rgba(243, 207, 122, 0.2);
+}
+#salterio-app[data-od-surface="paper"] .od-chant-dock {
+  background: linear-gradient(180deg, #f8efda 0%, #f1e3c3 54%, #ead9b3 100%);
+}
+#salterio-app[data-od-surface="night"] .od-chant-dock {
+  background: linear-gradient(180deg, #1b2130 0%, #141925 58%, #0f131d 100%);
+  border-color: #c8a04b;
+  color: #efe6d2;
+  box-shadow:
+    inset 0 0 0 4px rgba(22, 27, 40, 0.92),
+    inset 0 0 0 5px rgba(212, 165, 68, 0.28),
+    0 16px 40px rgba(0, 0, 0, 0.55);
+}
+#salterio-app[data-od-surface="night"] .od-psalter-corner {
+  color: #c8a04b;
+}
+#salterio-app[data-od-surface="night"] .od-psalter-corner-leaf {
+  fill: #d66872;
+}
+#salterio-app[data-od-surface="night"] .od-psalter-doodle {
+  filter: drop-shadow(0 0 7px rgba(240, 196, 108, 0.30)) brightness(1.06);
+}
+#salterio-app[data-od-surface="night"] .od-chant-status {
+  color: #f0c46c;
+}
+#salterio-app[data-od-surface="night"] .od-chant-meta,
+#salterio-app[data-od-surface="night"] .od-chant-phrase-bar.is-done {
+  color: #b5ab98;
+}
+#salterio-app[data-od-surface="night"] .od-chant-phrase-bar {
+  color: #efe6d2;
+}
+#salterio-app[data-od-surface="night"] .od-chant-phrase-bar.is-holding .od-seg-hold {
+  background: rgba(243, 207, 122, 0.18);
+  box-shadow: 0 0 0 1px rgba(243, 207, 122, 0.48);
+}
+#salterio-app[data-od-surface="night"] .od-chant-phrase-bar.is-releasing .od-seg-release {
+  background: rgba(218, 102, 114, 0.24);
+  box-shadow: 0 0 0 1px rgba(218, 102, 114, 0.52);
+}
+#salterio-app[data-od-surface="night"] .od-chant-phrase-bar.is-antiphon-playing .od-seg-hold {
+  background: rgba(243, 207, 122, 0.16);
+  box-shadow: 0 0 0 1px rgba(243, 207, 122, 0.44);
+}
+#salterio-app[data-od-surface="night"] .od-chant-mini-tools .od-icon-btn {
+  background: rgba(28, 35, 50, 0.85);
+  border-color: rgba(200, 160, 75, 0.45);
+  color: #efe6d2;
+}
+#salterio-app[data-od-surface="night"] .od-chant-mini-tools .od-icon-btn:hover {
+  background: rgba(200, 160, 75, 0.16);
+}
+#salterio-app[data-od-surface="night"] .od-chant-mini-tools .od-icon-btn.is-playing,
+#salterio-app[data-od-surface="night"] .od-chant-mini-tools .od-icon-btn.is-active {
+  background: #9b2232;
+  border-color: #d4a64a;
+  color: #fae6b1;
+}
+#salterio-app[data-od-surface="night"] .od-chant-chip {
+  background: rgba(28, 35, 50, 0.85);
+  border-color: rgba(200, 160, 75, 0.42);
+  color: #efe6d2;
+}
+#salterio-app[data-od-surface="night"] .od-chant-chip.is-active {
+  background: #9b2232;
+  border-color: #d4a64a;
+  color: #fae6b1;
+}
+#salterio-app[data-od-surface="night"] .od-chant-tip {
+  background: rgba(24, 30, 44, 0.88);
+  border-color: rgba(200, 160, 75, 0.38);
+  color: #d6cdb8;
+}
+#salterio-app[data-od-surface="night"] .od-orb-track {
+  stroke: rgba(226, 194, 117, 0.18);
+}
+#salterio-app .od-psalm-card .od-psalm-top {
+  background-image: var(--od-damask-subtle);
+  background-size: 52px 52px;
+}
+#salterio-app .od-ant-dock-stage {
+  background: linear-gradient(180deg, #fdf7e7 0%, #f7ecd4 100%);
+  border: 1.5px solid rgba(181, 141, 61, 0.58);
+  border-radius: 11px;
+  padding: 2px 8px 4px;
+  margin: 4px 0 4px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 251, 240, 0.75),
+    inset 0 1px 5px rgba(82, 46, 16, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+#salterio-app .od-ant-dock-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  line-height: 0;
+}
+#salterio-app .od-ant-dock-scroll::-webkit-scrollbar {
+  display: none;
+}
+#salterio-app .od-ant-dock-scroll svg {
+  height: 98px;
+  width: auto;
+  max-width: none;
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+  color: #24160e;
+}
+#salterio-app .od-ant-dock-scroll svg text,
+#salterio-app .od-ant-dock-scroll svg tspan {
+  fill: #24160e;
+}
+#salterio-app .sl-ant-staff-line {
+  stroke: rgba(155, 28, 49, 0.46) !important;
+}
+#salterio-app .sl-ant-bar-line {
+  stroke: rgba(122, 36, 44, 0.58) !important;
+}
+#salterio-app .kp-hand-clef {
+  fill: none !important;
+  stroke: rgba(88, 28, 30, 0.72) !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#salterio-app .kp-neume-head.is-solid {
+  fill: #24160e;
+  stroke: #24160e;
+  stroke-width: 12px;
+  stroke-linejoin: miter;
+  transition: none;
+}
+#salterio-app .kp-neume-head.is-half {
+  fill: transparent;
+  stroke: #24160e;
+  stroke-width: 34px;
+  stroke-linejoin: miter;
+  transition: none;
+}
+#salterio-app .kp-neume-head.is-whole {
+  fill: rgba(212, 165, 68, 0.30);
+  stroke: #8e171b;
+  stroke-width: 34px;
+  stroke-linejoin: miter;
+}
+#salterio-app .kp-neume-bar {
+  stroke: #8e171b;
+  stroke-width: 26px;
+  stroke-linecap: round;
+}
+#salterio-app svg g.note.is-sung .kp-neume-head.is-solid {
+  fill: rgba(142, 23, 27, 0.65) !important;
+  stroke: rgba(142, 23, 27, 0.65) !important;
+}
+#salterio-app svg g.note.is-sung .kp-neume-head.is-half {
+  fill: transparent !important;
+  stroke: rgba(142, 23, 27, 0.70) !important;
+}
+#salterio-app svg g.note.is-sung .kp-neume-head.is-whole {
+  stroke: rgba(142, 23, 27, 0.70) !important;
+}
+#salterio-app svg g.note.is-sung g.stem path,
+#salterio-app svg g.note.is-sung g.stem rect,
+#salterio-app svg g.note.is-sung g.stem line,
+#salterio-app svg g.note.is-sung g.flag path,
+#salterio-app svg g.note.is-sung g.flag use,
+#salterio-app svg g.note.is-sung g.dots path,
+#salterio-app svg g.note.is-sung g.dots use,
+#salterio-app svg g.note.is-sung g.dots ellipse,
+#salterio-app svg g.note.is-sung g.accid path,
+#salterio-app svg g.note.is-sung g.accid use,
+#salterio-app svg g.note.is-sung .kp-neume-bar,
+#salterio-app svg g.note.is-sung > path {
+  fill: rgba(142, 23, 27, 0.68) !important;
+  stroke: rgba(142, 23, 27, 0.68) !important;
+}
+#salterio-app svg g.note.is-playing .kp-neume-head.is-solid {
+  fill: #9b1c31 !important;
+  stroke: #d4a64a !important;
+  stroke-width: 24px !important;
+}
+#salterio-app svg g.note.is-playing .kp-neume-head.is-half,
+#salterio-app svg g.note.is-playing .kp-neume-head.is-whole {
+  fill: rgba(235, 190, 88, 0.48) !important;
+  stroke: #9b1c31 !important;
+}
+#salterio-app svg g.note.is-playing path:not(.kp-neume-head),
+#salterio-app svg g.note.is-playing g.stem rect,
+#salterio-app svg g.note.is-playing g.stem line,
+#salterio-app svg g.note.is-playing g.flag use,
+#salterio-app svg g.note.is-playing g.dots use,
+#salterio-app svg g.note.is-playing g.dots ellipse,
+#salterio-app svg g.note.is-playing g.accid use,
+#salterio-app svg g.note.is-playing .kp-neume-bar {
+  fill: var(--od-note-hi) !important;
+  stroke: var(--od-note-hi) !important;
+}
+#salterio-app .kp-syl {
+  display: inline;
+  padding: 0 1px;
+  border-radius: 4px;
+  transition: none;
+}
+#salterio-app .kp-syl.is-sung {
+  color: #8e171b;
+}
+#salterio-app .kp-syl.is-current {
+  background: rgba(212, 165, 68, 0.34);
+  color: #7d1122;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(181, 141, 61, 0.55);
+}
+#salterio-app .sl-selector-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+#salterio-app .sl-step-btn,
+#salterio-app .sl-fav-btn {
+  flex: 0 0 auto;
+  width: 38px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: var(--od-bg);
+  border-radius: 8px;
+}
+#salterio-app .sl-fav-btn {
+  font-size: 16px;
+  color: var(--od-muted);
+}
+#salterio-app .sl-fav-btn.is-fav {
+  color: #b58d3d;
+  border-color: rgba(181, 141, 61, 0.65);
+  background: rgba(212, 165, 68, 0.12);
+}
+#salterio-app .sl-picker-trigger {
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 11px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f9f2e1 100%);
+  border: 1.5px solid rgba(181, 141, 61, 0.58);
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--od-ink);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 1px 4px rgba(34, 21, 10, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+#salterio-app .sl-picker-trigger:hover {
+  border-color: var(--od-rubric);
+  box-shadow: 0 2px 10px rgba(155, 28, 49, 0.11);
+}
+#salterio-app .sl-trigger-num {
+  flex: 0 0 auto;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  font-family: var(--od-font-book);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 34px;
+  color: #fae6b1;
+  background-color: var(--od-rubric);
+  background-image: var(--od-damask-sheen), var(--od-damask-tab);
+  background-size: 100% 100%, 24px 24px;
+  border: 1.5px solid #d4a64a;
+}
+#salterio-app .sl-trigger-num small {
+  font-size: 11px;
+  opacity: 0.9;
+}
+#salterio-app .sl-trigger-
+#salterio-app .sl-trigger-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#salterio-app .sl-trigger-title {
+  font-family: var(--od-font-book);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--od-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#salterio-app .sl-trigger-ant-badge {
+  flex: 0 0 auto;
+  font-family: var(--od-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #7d1122;
+  background: rgba(212, 165, 68, 0.24);
+  border: 1px solid rgba(181, 141, 61, 0.52);
+}
+#salterio-app .sl-trigger-incipit {
+  font-family: var(--od-font-book);
+  font-style: italic;
+  font-size: 12.5px;
+  color: var(--od-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#salterio-app .sl-trigger-caret {
+  flex: 0 0 auto;
+  font-family: var(--od-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(155, 28, 49, 0.08);
+  color: var(--od-rubric);
+  border: 1px solid rgba(155, 28, 49, 0.24);
+  white-space: nowrap;
+}
+#salterio-app .sl-back-today-btn {
+  border-color: rgba(181, 141, 61, 0.65);
+  color: #7d5312;
+  background: rgba(212, 165, 68, 0.14);
+}
+#salterio-app .sl-picker-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#salterio-app .sl-picker-layer[hidden] {
+  display: none;
+}
+#salterio-app .sl-picker-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 14, 9, 0.56);
+  backdrop-filter: blur(3px);
+}
+#salterio-app .sl-picker-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(680px, 100%);
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #fcf6e7 0%, #f6edd7 100%);
+  color: #241911;
+  border: 1.5px solid #b58d3d;
+  border-radius: 16px;
+  padding: 14px 16px 14px;
+  box-shadow:
+    inset 0 0 0 3.5px rgba(252, 246, 231, 0.88),
+    inset 0 0 0 4.5px rgba(155, 28, 49, 0.24),
+    0 22px 54px rgba(18, 11, 5, 0.34);
+  font-family: var(--od-font-ui);
+  overflow: hidden;
+}
+#salterio-app .sl-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px 10px;
+}
+#salterio-app .sl-picker-title-col {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#salterio-app .sl-picker-title {
+  font-family: var(--od-font-book);
+  font-size: 19px;
+  font-weight: 700;
+  color: #8e171b;
+}
+#salterio-app .sl-picker-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b563c;
+}
+#salterio-app .sl-picker-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#salterio-app .sl-view-toggle {
+  display: inline-flex;
+  border: 1px solid rgba(169, 129, 52, 0.45);
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgba(255, 250, 238, 0.78);
+}
+#salterio-app .sl-view-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #4f3d2b;
+  width: 30px;
+  height: 28px;
+  font-size: 14px;
+  cursor: pointer;
+}
+#salterio-app .sl-view-btn.is-active {
+  background: #8e171b;
+  color: #fae6b1;
+}
+#salterio-app .sl-picker-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 250, 238, 0.85);
+  border-color: rgba(169, 129, 52, 0.48);
+  color: #3c2a1a;
+}
+#salterio-app .sl-picker-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+#salterio-app .sl-search-ico {
+  position: absolute;
+  left: 11px;
+  font-size: 15px;
+  color: #8a7355;
+  pointer-events: none;
+}
+#salterio-app .sl-picker-search {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 34px 8px 32px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(169, 129, 52, 0.5);
+  background: #fffdf8;
+  color: #241911;
+  font-family: var(--od-font-ui);
+  font-size: 14px;
+  outline: none;
+}
+#salterio-app .sl-picker-search:focus {
+  border-color: #8e171b;
+  box-shadow: 0 0 0 2px rgba(142, 23, 27, 0.16);
+}
+#salterio-app .sl-search-clear {
+  appearance: none;
+  position: absolute;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(169, 129, 52, 0.18);
+  color: #3c2a1a;
+  font-size: 15px;
+  cursor: pointer;
+}
+#salterio-app .sl-picker-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(169, 129, 52, 0.3);
+}
+#salterio-app .sl-picker-tabs::-webkit-scrollbar {
+  display: none;
+}
+#salterio-app .sl-picker-tab {
+  appearance: none;
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(169, 129, 52, 0.48);
+  background: rgba(255, 250, 238, 0.85);
+  color: #3c2a1a;
+  font-family: var(--od-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#salterio-app .sl-picker-tab.is-active {
+  background: #8e171b;
+  border-color: #d4a64a;
+  color: #fae6b1;
+}
+#salterio-app .sl-mode-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px 0 8px;
+  border-bottom: 1px solid rgba(169, 129, 52, 0.24);
+  margin-bottom: 6px;
+}
+#salterio-app .sl-mode-strip[hidden] {
+  display: none;
+}
+#salterio-app .sl-mode-chip {
+  appearance: none;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(169, 129, 52, 0.42);
+  background: rgba(255, 250, 238, 0.85);
+  color: #3c2a1a;
+  font-family: var(--od-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#salterio-app .sl-mode-chip.is-active {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #ffffff;
+}
+#salterio-app .sl-mode-cnt {
+  opacity: 0.72;
+  font-weight: 500;
+}
+#salterio-app .sl-picker-
+#salterio-app .sl-psalm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 8px;
+}
+#salterio-app .sl-psalm-tile {
+  position: relative;
+  appearance: none;
+  min-height: 58px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(169, 129, 52, 0.48);
+  background: rgba(255, 251, 240, 0.88);
+  color: #241911;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+}
+#salterio-app .sl-psalm-tile:hover {
+  border-color: #8e171b;
+  background: #fffdf6;
+  transform: translateY(-1px);
+}
+#salterio-app .sl-psalm-tile.is-today {
+  box-shadow: 0 0 0 1.5px #c99634;
+}
+#salterio-app .sl-psalm-tile.is-active {
+  background-color: #8e171b;
+  background-image: var(--od-damask-sheen), var(--od-damask-tab);
+  background-size: 100% 100%, 24px 24px;
+  border-color: #d4a64a;
+  color: #fae6b1;
+}
+#salterio-app .sl-tile-num {
+  font-family: var(--od-font-book);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+#salterio-app .sl-tile-sub {
+  font-size: 11px;
+  font-weight: 600;
+}
+#salterio-app .sl-tile-mode {
+  font-family: var(--od-font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.74;
+}
+#salterio-app .sl-tile-badge {
+  position: absolute;
+  top: 4px;
+  font-size: 10px;
+  line-height: 1;
+}
+#salterio-app .sl-tile-ant {
+  right: 5px;
+  color: #b58d3d;
+}
+#salterio-app .sl-psalm-tile.is-active .sl-tile-ant {
+  color: #fae6b1;
+}
+#salterio-app .sl-tile-fav {
+  left: 5px;
+  color: #c99634;
+}
+#salterio-app .sl-psalm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#salterio-app .sl-psalm-row {
+  display: flex;
+  align-items: stretch;
+  border-radius: 10px;
+  border: 1px solid rgba(169, 129, 52, 0.45);
+  background: rgba(255, 251, 240, 0.88);
+  overflow: hidden;
+}
+#salterio-app .sl-psalm-row.is-today {
+  box-shadow: inset 3px 0 0 #c99634;
+}
+#salterio-app .sl-psalm-row.is-active {
+  border-color: #8e171b;
+  box-shadow: inset 4px 0 0 #8e171b;
+  background: #fffdf5;
+}
+#salterio-app .sl-row-main {
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  color: #241911;
+}
+#salterio-app .sl-row-num {
+  flex: 0 0 auto;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 5px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  line-height: 36px;
+  font-family: var(--od-font-book);
+  font-size: 17px;
+  font-weight: 700;
+  background: rgba(142, 23, 27, 0.1);
+  color: #8e171b;
+  border: 1px solid rgba(142, 23, 27, 0.25);
+}
+#salterio-app .sl-psalm-row.is-active .sl-row-num {
+  background: #8e171b;
+  color: #fae6b1;
+  border-color: #d4a64a;
+}
+#salterio-app .sl-row-num small {
+  font-size: 10.5px;
+}
+#salterio-app .sl-row-
+#salterio-app .sl-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+#salterio-app .sl-row-title {
+  font-family: var(--od-font-book);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+#salterio-app .sl-row-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(169, 129, 52, 0.16);
+  color: #5f4b36;
+}
+#salterio-app .sl-row-tag.is-ant {
+  background: rgba(142, 23, 27, 0.1);
+  color: #8e171b;
+}
+#salterio-app .sl-row-inc {
+  font-family: var(--od-font-book);
+  font-style: italic;
+  font-size: 13px;
+  color: #5f4b36;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#salterio-app .sl-row-fav {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 44px;
+  border: none;
+  border-left: 1px solid rgba(169, 129, 52, 0.24);
+  background: transparent;
+  color: #9e8a6c;
+  font-size: 17px;
+  cursor: pointer;
+}
+#salterio-app .sl-row-fav.is-fav {
+  color: #c99634;
+}
+#salterio-app .sl-today-head {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8e171b;
+  margin: 4px 2px 8px;
+}
+#salterio-app .sl-today-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#salterio-app .sl-today-card {
+  appearance: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(169, 129, 52, 0.48);
+  background: rgba(255, 251, 240, 0.9);
+  color: #241911;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+#salterio-app .sl-today-card.is-active {
+  border-color: #8e171b;
+  box-shadow: inset 4px 0 0 #8e171b;
+  background: #fffdf5;
+}
+#salterio-app .sl-today-office {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8e171b;
+}
+#salterio-app .sl-today-ref {
+  font-family: var(--od-font-book);
+  font-size: 17px;
+  font-weight: 700;
+}
+#salterio-app .sl-today-meta {
+  font-size: 12px;
+  color: #5f4b36;
+}
+#salterio-app .sl-picker-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 13.5px;
+  color: #5f4b36;
+}
+#salterio-app[data-od-surface="night"] .od-ant-dock-stage {
+  background: linear-gradient(180deg, #1b2232 0%, #141a27 100%);
+  border-color: rgba(200, 160, 75, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(200, 160, 75, 0.16);
+}
+#salterio-app[data-od-surface="night"] .od-ant-dock-scroll svg,
+#salterio-app[data-od-surface="night"] .od-ant-dock-scroll svg text,
+#salterio-app[data-od-surface="night"] .od-ant-dock-scroll svg tspan {
+  color: #efe6d2;
+  fill: #efe6d2;
+}
+#salterio-app[data-od-surface="night"] .sl-ant-staff-line {
+  stroke: rgba(218, 102, 114, 0.42) !important;
+}
+#salterio-app[data-od-surface="night"] .sl-ant-bar-line {
+  stroke: rgba(218, 102, 114, 0.6) !important;
+}
+#salterio-app[data-od-surface="night"] .kp-hand-clef {
+  stroke: rgba(232, 198, 122, 0.72) !important;
+}
+#salterio-app[data-od-surface="night"] .kp-neume-head.is-solid {
+  fill: #efe6d2;
+  stroke: #efe6d2;
+}
+#salterio-app[data-od-surface="night"] .kp-neume-head.is-half {
+  fill: transparent;
+  stroke: #efe6d2;
+}
+#salterio-app[data-od-surface="night"] .kp-neume-head.is-whole {
+  fill: rgba(240, 196, 108, 0.22);
+  stroke: #f3cf7a;
+}
+#salterio-app[data-od-surface="night"] .kp-neume-bar {
+  stroke: #f3cf7a;
+}
+#salterio-app[data-od-surface="night"] svg g.note.is-sung .kp-neume-head.is-solid {
+  fill: rgba(224, 108, 117, 0.72) !important;
+  stroke: rgba(224, 108, 117, 0.72) !important;
+}
+#salterio-app[data-od-surface="night"] svg g.note.is-sung .kp-neume-head.is-half {
+  fill: transparent !important;
+  stroke: rgba(224, 108, 117, 0.78) !important;
+}
+#salterio-app[data-od-surface="night"] svg g.note.is-sung .kp-neume-head.is-whole {
+  stroke: rgba(224, 108, 117, 0.78) !important;
+}
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.stem path,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.stem rect,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.stem line,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.flag path,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.flag use,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.dots path,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.dots use,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.dots ellipse,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.accid path,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung g.accid use,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung .kp-neume-bar,
+#salterio-app[data-od-surface="night"] svg g.note.is-sung > path {
+  fill: rgba(224, 108, 117, 0.74) !important;
+  stroke: rgba(224, 108, 117, 0.74) !important;
+}
+#salterio-app[data-od-surface="night"] svg g.note.is-playing .kp-neume-head.is-solid {
+  fill: #f3cf7a !important;
+  stroke: #e06c75 !important;
+}
+#salterio-app[data-od-surface="night"] svg g.note.is-playing .kp-neume-head.is-half,
+#salterio-app[data-od-surface="night"] svg g.note.is-playing .kp-neume-head.is-whole {
+  fill: rgba(243, 207, 122, 0.32) !important;
+  stroke: #f3cf7a !important;
+}
+#salterio-app[data-od-surface="night"] svg g.note.is-playing path:not(.kp-neume-head),
+#salterio-app[data-od-surface="night"] svg g.note.is-playing g.stem rect,
+#salterio-app[data-od-surface="night"] svg g.note.is-playing g.stem line,
+#salterio-app[data-od-surface="night"] svg g.note.is-playing g.flag use,
+#salterio-app[data-od-surface="night"] svg g.note.is-playing g.dots use,
+#salterio-app[data-od-surface="night"] svg g.note.is-playing g.dots ellipse,
+#salterio-app[data-od-surface="night"] svg g.note.is-playing g.accid use,
+#salterio-app[data-od-surface="night"] svg g.note.is-playing .kp-neume-bar {
+  fill: #f3cf7a !important;
+  stroke: #f3cf7a !important;
+}
+#salterio-app[data-od-surface="night"] .kp-syl.is-sung {
+  color: #e89aa1;
+}
+#salterio-app[data-od-surface="night"] .kp-syl.is-current {
+  background: rgba(243, 207, 122, 0.22);
+  color: #fae6b1;
+  box-shadow: 0 0 0 1px rgba(243, 207, 122, 0.55);
+}
+#salterio-app[data-od-surface="night"] .sl-picker-trigger {
+  background: linear-gradient(180deg, #1d232e 0%, #161b24 100%);
+  border-color: rgba(200, 160, 75, 0.48);
+  color: var(--od-ink);
+  box-shadow: none;
+}
+#salterio-app[data-od-surface="night"] .sl-trigger-ant-badge {
+  color: #fae6b1;
+  background: rgba(200, 160, 75, 0.2);
+  border-color: rgba(200, 160, 75, 0.48);
+}
+#salterio-app[data-od-surface="night"] .sl-trigger-caret {
+  background: rgba(224, 108, 117, 0.14);
+  color: #e06c75;
+  border-color: rgba(224, 108, 117, 0.35);
+}
+#salterio-app[data-od-surface="night"] .sl-back-today-btn {
+  color: #f3cf7a;
+  background: rgba(243, 207, 122, 0.14);
+  border-color: rgba(243, 207, 122, 0.45);
+}
+#salterio-app[data-od-surface="night"] .sl-picker-sheet {
+  background: linear-gradient(180deg, #1b2130 0%, #121722 100%);
+  color: #efe6d2;
+  border-color: #c8a04b;
+  box-shadow:
+    inset 0 0 0 3.5px rgba(22, 27, 40, 0.92),
+    inset 0 0 0 4.5px rgba(212, 165, 68, 0.28),
+    0 22px 54px rgba(0, 0, 0, 0.65);
+}
+#salterio-app[data-od-surface="night"] .sl-picker-title {
+  color: #f0c46c;
+}
+#salterio-app[data-od-surface="night"] .sl-picker-count,
+#salterio-app[data-od-surface="night"] .sl-row-inc,
+#salterio-app[data-od-surface="night"] .sl-today-meta,
+#salterio-app[data-od-surface="night"] .sl-picker-empty {
+  color: #b5ab98;
+}
+#salterio-app[data-od-surface="night"] .sl-picker-search {
+  background: #0f141d;
+  color: #efe6d2;
+  border-color: rgba(200, 160, 75, 0.45);
+}
+#salterio-app[data-od-surface="night"] .sl-picker-tab,
+#salterio-app[data-od-surface="night"] .sl-mode-chip,
+#salterio-app[data-od-surface="night"] .sl-view-toggle,
+#salterio-app[data-od-surface="night"] .sl-picker-close,
+#salterio-app[data-od-surface="night"] .sl-psalm-tile,
+#salterio-app[data-od-surface="night"] .sl-psalm-row,
+#salterio-app[data-od-surface="night"] .sl-today-card {
+  background: rgba(26, 32, 46, 0.9);
+  border-color: rgba(200, 160, 75, 0.4);
+  color: #efe6d2;
+}
+#salterio-app[data-od-surface="night"] .sl-row-main,
+#salterio-app[data-od-surface="night"] .sl-view-btn {
+  color: #efe6d2;
+}
+#salterio-app[data-od-surface="night"] .sl-psalm-tile.is-active,
+#salterio-app[data-od-surface="night"] .sl-picker-tab.is-active,
+#salterio-app[data-od-surface="night"] .sl-view-btn.is-active {
+  background: #9b2232;
+  border-color: #d4a64a;
+  color: #fae6b1;
+}
+#salterio-app[data-od-surface="night"] .sl-row-num,
+#salterio-app[data-od-surface="night"] .sl-row-tag.is-ant,
+#salterio-app[data-od-surface="night"] .sl-today-head,
+#salterio-app[data-od-surface="night"] .sl-today-office {
+  color: #f08a92;
+}
+#salterio-app .od-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 990;
+  background: #1e293b;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-family: var(--od-font-ui);
+  font-size: 13px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+  pointer-events: none;
+}
+#salterio-app .od-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #salterio-app *,
+  #salterio-app *::before,
+  #salterio-app *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  #salterio-app,
+  #salterio-app[data-od-surface="paper"],
+  #salterio-app[data-od-surface="night"] {
+    --od-bg: #ffffff;
+    --od-surface: #ffffff;
+    --od-surface-2: #ffffff;
+    --od-ink: #111111;
+    --od-muted: #444444;
+    --od-border: #cccccc;
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: none;
+    box-shadow: none;
+    max-width: 100%;
+    padding: 0;
+  }
+  #salterio-app .od-psalm-toolbar,
+  #salterio-app [data-od="toast"],
+  #salterio-app .od-music-player-bar,
+  #salterio-app .od-ant-inline-play,
+  #salterio-app .od-part-tag,
+  #salterio-app .od-chant-dock,
+  #salterio-app .sl-picker-layer,
+  #salterio-app .sl-ball-layer,
+  #salterio-app .od-ant-dock-stage {
+    display: none !important;
+  }
+}
+
+#himnario-app[data-edition="hl"] {
+    /* Authentic Himnario Luterano Print Tokens (sampled from Servicio Divino 3.pdf) */
+    --hl-paper: #fcfbf9;
+    --hl-paper-elev: #ffffff;
+    --hl-paper-tint: #f5f2ec;
+    --hl-desk: #eae6de;
+    --hl-ink: #231f20;
+    --hl-ink-soft: #4a4647;
+    --hl-slate: #8e8c8d;
+    --hl-rule-heavy: #231f20;
+    --hl-rule: #cfc9bf;
+    --hl-rule-light: #e4dfd6;
+    --hl-rubric: #b31038;
+    --hl-rubric-dark: #8e0b2b;
+    --hl-rubric-wash: rgba(179, 16, 56, 0.065);
+
+    --hm-bg: var(--hl-paper);
+    --hm-card: var(--hl-paper-elev);
+    --hm-ink: var(--hl-ink);
+    --hm-muted: var(--hl-ink-soft);
+    --hm-rubric: var(--hl-rubric);
+    --hm-border: var(--hl-rule);
+    --hm-font-book: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    --hm-font-ui: 'EB Garamond', Georgia, serif;
+
+    background: var(--hl-paper) !important;
+    background-image: none !important;
+    color: var(--hl-ink) !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-top: 3px solid var(--hl-rule-heavy) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 1px 3px rgba(35, 31, 32, 0.06), 0 12px 32px rgba(35, 31, 32, 0.05) !important;
+    padding: 22px 28px 96px !important;
+    max-width: 1080px !important;
+    margin: 0 auto !important;
+    font-family: var(--hm-font-book) !important;
+  }
+
+  #himnario-app[data-edition="hl"]:has(.hm-dock.is-visible:not(.is-minimized)) {
+    padding-bottom: 340px !important;
+  }
+
+  @media (max-width: 640px) {
+    #himnario-app[data-edition="hl"] {
+      padding: 16px 14px 110px !important;
+    }
+    #himnario-app[data-edition="hl"]:has(.hm-dock.is-visible:not(.is-minimized)) {
+      padding-bottom: 390px !important;
+    }
+  }
+
+  /* Sepia & Vigil/Night Print Modes */
+  #himnario-app[data-edition="hl"][data-theme="sepia"] {
+    --hl-paper: #f5efe2;
+    --hl-paper-elev: #faf5ea;
+    --hl-paper-tint: #ece4d2;
+    --hl-ink: #261f1a;
+    --hl-ink-soft: #574c43;
+    --hl-rule-heavy: #261f1a;
+    --hl-rule: #cbbba2;
+    --hl-rule-light: #dfd3be;
+    --hl-rubric: #9e1132;
+  }
+
+  #himnario-app[data-edition="hl"][data-theme="dark"] {
+    --hl-paper: #171515;
+    --hl-paper-elev: #1f1c1c;
+    --hl-paper-tint: #262222;
+    --hl-ink: #efeae2;
+    --hl-ink-soft: #b3aba0;
+    --hl-slate: #8f8880;
+    --hl-rule-heavy: #d8d0c5;
+    --hl-rule: #3a3434;
+    --hl-rule-light: #2c2727;
+    --hl-rubric: #e04868;
+    --hl-rubric-dark: #b31038;
+    --hl-rubric-wash: rgba(224, 72, 104, 0.12);
+  }
+
+  /* ===================================================================
+     1. PAGE 191 BOOK MASTHEAD & RUNNING HEADER
+     =================================================================== */
+  .hl-masthead {
+    display: none;
+  }
+  #himnario-app[data-edition="hl"] .hl-masthead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--hl-rule-heavy);
+    margin-bottom: 12px;
+  }
+  .hl-masthead-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .hl-emblem-svg {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .hl-masthead-titles {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.08;
+  }
+  .hl-masthead-title {
+    font-family: 'Cinzel', 'EB Garamond', Georgia, serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--hl-ink);
+    margin: 0;
+  }
+  .hl-masthead-sub {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--hl-rubric);
+    margin-top: 2px;
+  }
+  .hl-masthead-folio {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hl-ink-soft);
+    text-align: right;
+  }
+
+  /* ===================================================================
+     2. NAVIGATION & [P] / [C] LITURGICAL SQUARE BUTTON SYSTEM
+     =================================================================== */
+  #himnario-app[data-edition="hl"] .hm-topbar {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--hl-rule) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 0 10px 0 !important;
+    margin-bottom: 20px !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-nav-tabs {
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    gap: 6px !important;
+  }
+
+  /* Universal [P] Outlined / [C] Solid Rubric Button Grammar */
+  #himnario-app[data-edition="hl"] .hm-tab-btn,
+  #himnario-app[data-edition="hl"] .hm-icon-btn,
+  #himnario-app[data-edition="hl"] .hm-chip,
+  #himnario-app[data-edition="hl"] .hm-action-chip,
+  #himnario-app[data-edition="hl"] .hm-mini-btn,
+  #himnario-app[data-edition="hl"] .hm-sec-pill,
+  #himnario-app[data-edition="hl"] .hm-step-btn,
+  #himnario-app[data-edition="hl"] .hm-v-chip,
+  #himnario-app[data-edition="hl"] #hmVerseChips button {
+    border-radius: 2px !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    background: var(--hl-paper-elev) !important;
+    color: var(--hl-ink) !important;
+    border: 1px solid var(--hl-slate) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-tab-btn {
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.09em !important;
+    text-transform: uppercase !important;
+    padding: 6px 13px !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-icon-btn,
+  #himnario-app[data-edition="hl"] .hm-chip,
+  #himnario-app[data-edition="hl"] .hm-action-chip,
+  #himnario-app[data-edition="hl"] .hm-sec-pill {
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    padding: 5px 11px !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-mini-btn {
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    padding: 3px 8px !important;
+    border-color: var(--hl-rule) !important;
+  }
+
+  /* Hover state -> [P] Outlined Rubric Crimson Square */
+  #himnario-app[data-edition="hl"] .hm-tab-btn:hover,
+  #himnario-app[data-edition="hl"] .hm-icon-btn:hover,
+  #himnario-app[data-edition="hl"] .hm-chip:hover,
+  #himnario-app[data-edition="hl"] .hm-action-chip:hover,
+  #himnario-app[data-edition="hl"] .hm-mini-btn:hover,
+  #himnario-app[data-edition="hl"] .hm-sec-pill:hover,
+  #himnario-app[data-edition="hl"] .hm-step-btn:hover,
+  #himnario-app[data-edition="hl"] .hm-v-chip:hover,
+  #himnario-app[data-edition="hl"] #hmVerseChips button:hover {
+    border-color: var(--hl-rubric) !important;
+    color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+
+  /* Active state -> [C] Solid Rubric Crimson Square with White Knock-out */
+  #himnario-app[data-edition="hl"] .hm-tab-btn.is-active,
+  #himnario-app[data-edition="hl"] .hm-icon-btn.is-active,
+  #himnario-app[data-edition="hl"] .hm-chip.is-active,
+  #himnario-app[data-edition="hl"] .hm-action-chip.is-active,
+  #himnario-app[data-edition="hl"] .hm-mini-btn.is-on,
+  #himnario-app[data-edition="hl"] .hm-sec-pill.is-active,
+  #himnario-app[data-edition="hl"] .hm-v-chip.is-active,
+  #himnario-app[data-edition="hl"] #hmVerseChips button.is-active {
+    background: var(--hl-rubric) !important;
+    border-color: var(--hl-rubric) !important;
+    color: #ffffff !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-badge-count {
+    border-radius: 2px !important;
+    font-size: 11.5px !important;
+    padding: 0 5px !important;
+    margin-left: 5px !important;
+    background: rgba(35, 31, 32, 0.08) !important;
+    color: inherit !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-tab-btn.is-active .hm-badge-count {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+  }
+
+  /* ===================================================================
+     3. LIBRARY / ÍNDICE GENERAL (EDITORIAL HYMNAL REGISTER)
+     =================================================================== */
+  #himnario-app[data-edition="hl"] .hm-search-wrap {
+    background: var(--hl-paper-elev) !important;
+    border: 1px solid var(--hl-ink) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    margin-bottom: 18px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-search-icon {
+    font-style: normal;
+    color: var(--hl-rubric) !important;
+    font-weight: 700;
+  }
+  #himnario-app[data-edition="hl"] .hm-search-input {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 17px !important;
+    color: var(--hl-ink) !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-jump-banner {
+    border-radius: 2px !important;
+    border: 1.5px solid var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+    color: var(--hl-ink) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-jump-btn {
+    border-radius: 2px !important;
+    background: var(--hl-rubric) !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  /* Liturgical Day Block ("Propio del Día" Rubric Style) */
+  #himnario-app[data-edition="hl"] .hm-spotlight {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-top: 1px solid var(--hl-rule) !important;
+    border-bottom: 2px solid var(--hl-rule-heavy) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 14px 0 16px !important;
+    margin-bottom: 18px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-spotlight-kicker {
+    color: var(--hl-rubric) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-spotlight-day {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    color: var(--hl-ink) !important;
+    margin: 2px 0 0 0 !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-spotlight-pills {
+    margin-top: 10px !important;
+    gap: 8px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hod-pill {
+    border-radius: 2px !important;
+    background: var(--hl-paper-elev) !important;
+    border: 1px solid var(--hl-rule) !important;
+    color: var(--hl-ink) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 15px !important;
+    padding: 5px 11px !important;
+    box-shadow: none !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hod-pill:hover {
+    border-color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hod-pill b {
+    color: var(--hl-rubric) !important;
+    margin-right: 4px;
+  }
+  #himnario-app[data-edition="hl"] .hm-hod-pill.is-primary {
+    border: 1.5px solid var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+
+  /* Four Major Divisions — Book Section Ledger */
+  #himnario-app[data-edition="hl"] .hm-supergroups {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-top: 2px solid var(--hl-rule-heavy) !important;
+    border-radius: 0 !important;
+    margin: 14px 0 !important;
+    background: var(--hl-paper-elev) !important;
+  }
+  @media (max-width: 760px) {
+    #himnario-app[data-edition="hl"] .hm-supergroups {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+  #himnario-app[data-edition="hl"] .hm-sg-btn {
+    border: none !important;
+    border-right: 1px solid var(--hl-rule-light) !important;
+    border-bottom: 1px solid var(--hl-rule-light) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 11px 14px !important;
+    text-align: left !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-sg-title {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-sg-sub {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    font-size: 13.5px !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-sg-btn:hover {
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-sg-btn.is-active {
+    background: var(--hl-rubric-wash) !important;
+    box-shadow: inset 0 3px 0 var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-sg-btn.is-active .hm-sg-title {
+    color: var(--hl-rubric) !important;
+  }
+
+  /* Catalog Meta Rubric Line */
+  #himnario-app[data-edition="hl"] .hm-catalog-meta {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    color: var(--hl-rubric) !important;
+    font-size: 15px !important;
+    border-bottom: 1px solid var(--hl-rule-heavy) !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* Flush Two-Column Printed Hymnal Index Register */
+  #himnario-app[data-edition="hl"] .hm-card-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    border-left: 1px solid var(--hl-rule-light) !important;
+    border-top: 1px solid var(--hl-rule-light) !important;
+    background: var(--hl-paper-elev) !important;
+  }
+  @media (max-width: 780px) {
+    #himnario-app[data-edition="hl"] .hm-card-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+
+  #himnario-app[data-edition="hl"] .hm-hymn-card {
+    border: none !important;
+    border-bottom: 1px solid var(--hl-rule-light) !important;
+    border-right: 1px solid var(--hl-rule-light) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 12px 16px !important;
+    transform: none !important;
+    transition: background-color 120ms ease !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hymn-card:hover {
+    background: var(--hl-rubric-wash) !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-hc-title-wrap {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 10px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hc-num {
+    background: transparent !important;
+    border: none !important;
+    color: var(--hl-ink) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    padding: 0 !important;
+    min-width: 36px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hymn-card:hover .hm-hc-num {
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hc-title {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    color: var(--hl-ink) !important;
+    line-height: 1.25 !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hc-inc {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    font-size: 14.5px !important;
+    color: var(--hl-ink-soft) !important;
+    padding-left: 46px !important;
+    margin-top: 2px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hc-foot {
+    padding-left: 46px !important;
+    margin-top: 5px !important;
+    font-size: 12.5px !important;
+    letter-spacing: 0.04em !important;
+    color: var(--hl-slate) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hc-tag {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    color: var(--hl-rubric) !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.07em !important;
+    font-size: 11.5px !important;
+  }
+
+  /* ===================================================================
+     4. HYMN READER PAGE (OPEN HYMNAL SPREAD + PAGE 206 COLOPHON)
+     =================================================================== */
+  #himnario-app[data-edition="hl"] .hm-reader-card,
+  #himnario-app[data-edition="hl"] .hm-playlist-panel {
+    background: var(--hl-paper-elev) !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 8px 12px 24px !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-pl-banner {
+    border-radius: 2px !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-left: 3px solid var(--hl-rubric) !important;
+    background: var(--hl-paper-tint) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-pl-row {
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid var(--hl-rule-light) !important;
+    background: transparent !important;
+  }
+
+  /* Running Book Header like "193  SERVICIO DIVINO: OPCIÓN TRES" */
+  #himnario-app[data-edition="hl"] .hm-reader-season {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.12em !important;
+    color: var(--hl-ink) !important;
+    border-bottom: 2px solid var(--hl-rule-heavy) !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 16px !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-reader-num {
+    background: transparent !important;
+    border: none !important;
+    border-right: 1.5px solid var(--hl-rubric) !important;
+    border-radius: 0 !important;
+    padding: 0 14px 0 0 !important;
+    margin-right: 4px !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 38px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    color: var(--hl-ink) !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-reader-title {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 30px !important;
+    font-weight: 700 !important;
+    color: var(--hl-ink) !important;
+  }
+
+  /* Italic Crimson Liturgical Rubric */
+  #himnario-app[data-edition="hl"] .hm-reader-hint {
+    color: var(--hl-rubric) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    font-size: 15.5px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 2px 0 10px 0 !important;
+    margin: 6px 0 14px 0 !important;
+    border-bottom: 1px solid var(--hl-rule-light) !important;
+  }
+
+  /* Clean Book Stanzas (Margin Rubric Numerals instead of Gray Boxes) */
+  #himnario-app[data-edition="hl"] .hm-stanzas-list {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)) !important;
+    gap: 18px 36px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-stanza {
+    background: transparent !important;
+    border: none !important;
+    border-left: 2px solid transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 4px 8px 4px 12px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-stanza.is-active-stanza {
+    border-left-color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-stanza-num {
+    background: transparent !important;
+    color: var(--hl-rubric) !important;
+    border: none !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-weight: 700 !important;
+    font-size: 18px !important;
+    width: 24px !important;
+    height: auto !important;
+    align-items: flex-start !important;
+    padding-top: 2px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-line {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    border-radius: 2px !important;
+    padding: 2px 6px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-line.is-active-line {
+    background: rgba(179, 16, 56, 0.11) !important;
+    color: var(--hl-ink) !important;
+    font-weight: 600 !important;
+    box-shadow: inset 2px 0 0 var(--hl-rubric) !important;
+  }
+
+  /* Page 206 Outlined Red Cross Colophon Footer */
+  #himnario-app[data-edition="hl"] .hm-meta-foot {
+    margin-top: 26px !important;
+    padding-top: 14px !important;
+    border-top: 1px solid var(--hl-rule-heavy) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 14px !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  .hl-colophon-cross {
+    display: none;
+  }
+  #himnario-app[data-edition="hl"] .hl-colophon-cross {
+    display: flex;
+    justify-content: center;
+    margin: 22px 0 -10px;
+  }
+
+  /* ===================================================================
+     5. CANTOR CONSOLE DOCK (HYMN PLAYER REDESIGN)
+     =================================================================== */
+  #himnario-app[data-edition="hl"] .hm-dock {
+    width: min(1020px, calc(100vw - 20px)) !important;
+    background: var(--hl-paper) !important;
+    background-image: none !important;
+    color: var(--hl-ink) !important;
+    border: 1px solid var(--hl-slate) !important;
+    border-top: 2.5px solid var(--hl-rule-heavy) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 -6px 26px rgba(35, 31, 32, 0.14) !important;
+    padding: 11px 18px 13px !important;
+  }
+
+  /* Remove damask wallpaper overlay, cartoon King David doodle & leaf corners */
+  #himnario-app[data-edition="hl"] .hm-dock::before,
+  #himnario-app[data-edition="hl"] .hm-corner,
+  #himnario-app[data-edition="hl"] .hm-doodle {
+    display: none !important;
+  }
+
+  /* Unified Top Status Rubric Bar */
+  #himnario-app[data-edition="hl"] .hm-dock-top {
+    border-bottom: 1px solid var(--hl-rule) !important;
+    padding-bottom: 7px !important;
+    margin-bottom: 9px !important;
+  }
+  #himnario-app[data-edition="hl"] #hmDockLabel {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-phrase-pill {
+    background: transparent !important;
+    border: none !important;
+    border-left: 1px solid var(--hl-rule) !important;
+    border-radius: 0 !important;
+    padding: 0 0 0 8px !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    font-size: 14.5px !important;
+    color: var(--hl-rubric) !important;
+  }
+
+  /* Stanza Selector Squares ([P] / [C] 25x25 Badges) */
+  #himnario-app[data-edition="hl"] #hmVerseChips {
+    gap: 4px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-v-chip,
+  #himnario-app[data-edition="hl"] #hmVerseChips button {
+    min-width: 25px !important;
+    height: 25px !important;
+    padding: 0 6px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    line-height: 23px !important;
+  }
+
+  /* Printed Score Sheet Stage */
+  #himnario-app[data-edition="hl"] .hm-score-stage {
+    position: relative !important;
+    background: var(--hl-paper-elev) !important;
+    background-image: none !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    padding: 6px 12px 4px 12px !important;
+  }
+
+  /* Crisp Black Staff Lines, Engraved Clef & Noteheads, & Rubric Active Highlight */
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.staff > path,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.barLine > path {
+    stroke: var(--hl-ink) !important;
+    stroke-opacity: 0.82 !important;
+  }
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.clef,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.clef use,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.clef path,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.keySig,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.keySig use,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.meterSig,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.meterSig use,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.note,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg .kp-neume-head {
+    fill: var(--hl-ink) !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg .kp-neume-head.is-hollow {
+    fill: none !important;
+    stroke: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.note.is-active,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.note.is-playing,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.note.is-active .kp-neume-head:not(.is-hollow),
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.note.is-playing .kp-neume-head:not(.is-hollow) {
+    fill: var(--hl-rubric) !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.note.is-active .kp-neume-head.is-hollow,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.note.is-playing .kp-neume-head.is-hollow {
+    fill: none !important;
+    stroke: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.harm text {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-weight: 600 !important;
+    fill: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.harm.is-active text,
+  #himnario-app[data-edition="hl"] #hmScoreSlot svg g.harm.is-playing text {
+    fill: var(--hl-rubric) !important;
+    font-weight: 700 !important;
+  }
+
+  /* Bold Serif Sung Lyrics Below Staff — Enhanced Sing-Along Teleprompter */
+  #himnario-app[data-edition="hl"] .hm-lyric-box {
+    background: var(--hl-paper-elev) !important;
+    border: 1px solid var(--hl-rule-light) !important;
+    border-radius: 2px !important;
+    padding: 9px 14px 10px !important;
+    margin: 6px 0 10px !important;
+    text-align: center !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-karaoke-line {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: calc(24px * var(--hm-font-scale, 1)) !important;
+    font-weight: 700 !important;
+    line-height: 1.32 !important;
+    color: var(--hl-ink) !important;
+    min-height: 32px !important;
+  }
+  #himnario-app[data-edition="hl"][data-large-mode="1"] .hm-karaoke-line {
+    font-size: calc(28px * var(--hm-font-scale, 1)) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-karaoke-line .hm-syl {
+    transition: color 0.1s ease, background-color 0.1s ease;
+  }
+  #himnario-app[data-edition="hl"] .hm-karaoke-line .hm-syl.is-sung {
+    color: var(--hl-ink-soft) !important;
+    opacity: 0.72;
+  }
+  #himnario-app[data-edition="hl"] .hm-karaoke-line .is-active,
+  #himnario-app[data-edition="hl"] .hm-karaoke-line .is-current,
+  #himnario-app[data-edition="hl"] .hm-karaoke-line .hm-syl.is-active,
+  #himnario-app[data-edition="hl"] .hm-karaoke-line .hm-syl.is-current {
+    color: var(--hl-rubric) !important;
+    background: rgba(179, 16, 56, 0.13) !important;
+    border-bottom: 2.5px solid var(--hl-rubric) !important;
+    text-decoration: none !important;
+    padding: 0 4px 1px !important;
+    margin: 0 -2px !important;
+    border-radius: 2px !important;
+    opacity: 1 !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-lyric-prog {
+    height: 2px;
+    width: 100%;
+    max-width: 440px;
+    margin: 6px auto 7px;
+    background: var(--hl-rule-light);
+    overflow: hidden;
+  }
+  #himnario-app[data-edition="hl"] .hm-lyric-prog-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--hl-rubric);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+  #himnario-app[data-edition="hl"] .hm-next-line {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: normal !important;
+    font-size: calc(19px * var(--hm-font-scale, 1)) !important;
+    font-weight: 500 !important;
+    line-height: 1.32 !important;
+    color: var(--hl-ink-soft) !important;
+    opacity: 0.92 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    margin-top: 2px !important;
+    padding: 3px 8px !important;
+    border-radius: 2px !important;
+    transition: color 0.18s ease, background-color 0.18s ease !important;
+  }
+  #himnario-app[data-edition="hl"][data-large-mode="1"] .hm-next-line {
+    font-size: calc(22px * var(--hm-font-scale, 1)) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-next-line.is-imminent {
+    color: var(--hl-ink) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-next-tag {
+    display: inline-block;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--hl-rubric);
+    border: 1px solid rgba(179, 16, 56, 0.35);
+    background: var(--hl-rubric-wash);
+    border-radius: 2px;
+    padding: 0 5px;
+    margin-right: 7px;
+    vertical-align: 2px;
+  }
+  @media (max-width: 640px) {
+    #himnario-app[data-edition="hl"] .hm-karaoke-line {
+      font-size: calc(21px * var(--hm-font-scale, 1)) !important;
+    }
+    #himnario-app[data-edition="hl"] .hm-next-line {
+      font-size: calc(17px * var(--hm-font-scale, 1)) !important;
+    }
+  }
+
+  /* ===================================================================
+     6. COHESIVE 3-ZONE CONTROLS BAR & LITURGICAL CANTOR PRESS-KEY
+     =================================================================== */
+  #himnario-app[data-edition="hl"] .hm-controls-grid {
+    display: grid !important;
+    grid-template-columns: minmax(175px, 1fr) auto minmax(195px, 1fr) !important;
+    grid-template-areas: "tempo orb tools" !important;
+    align-items: center !important;
+    gap: 14px !important;
+    padding-top: 2px !important;
+  }
+  @media (max-width: 820px) {
+    #himnario-app[data-edition="hl"] .hm-controls-grid {
+      grid-template-columns: 1fr !important;
+      grid-template-areas:
+        "orb"
+        "tempo"
+        "tools" !important;
+      justify-items: stretch !important;
+      gap: 10px !important;
+    }
+  }
+
+  /* Left Zone: Clean Editorial Tempo Control */
+  #himnario-app[data-edition="hl"] .hm-tempo-box {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-tempo-head {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 14px !important;
+    color: var(--hl-ink) !important;
+    margin-bottom: 4px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-tempo-word {
+    font-style: italic !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-tempo-slider {
+    accent-color: var(--hl-rubric) !important;
+  }
+
+  /* Center Zone: Replace Glowing Sci-Fi Orb with Architectural Rubric Cantor Bar */
+  #himnario-app[data-edition="hl"] .hm-orb-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-orb-row {
+    display: inline-flex !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    border: 1.5px solid var(--hl-rule-heavy) !important;
+    border-radius: 2px !important;
+    padding: 2px !important;
+    background: var(--hl-paper-elev) !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-orb {
+    position: relative !important;
+    width: auto !important;
+    min-width: 210px !important;
+    height: 38px !important;
+    border-radius: 1px !important;
+    background: var(--hl-rubric) !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transform: none !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-orb:hover {
+    background: var(--hl-rubric-dark) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-orb.is-holding,
+  #himnario-app[data-edition="hl"] .hm-orb.is-auto-playing {
+    background: var(--hl-ink) !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-orb-wave,
+  #himnario-app[data-edition="hl"] .hm-orb-bloom,
+  #himnario-app[data-edition="hl"] .hm-orb-core,
+  #himnario-app[data-edition="hl"] .hm-orb-ring-svg {
+    display: none !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-orb::before {
+    content: "\2720  MANTENER PARA CANTAR";
+    color: #ffffff;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  #himnario-app[data-edition="hl"] .hm-orb.is-holding::before {
+    content: "\2720  CANTANDO FRASE\2026";
+  }
+  #himnario-app[data-edition="hl"] .hm-orb.is-auto-playing::before {
+    content: "\2720  EN REPRODUCCI\00D3N";
+  }
+
+  /* Pair Continuous Play Button Flush Inside the Same Double-Rule Frame */
+  #himnario-app[data-edition="hl"] .hm-autoplay-btn {
+    width: 40px !important;
+    height: 38px !important;
+    border-radius: 1px !important;
+    border: none !important;
+    border-left: 1px solid var(--hl-rule) !important;
+    margin-left: 2px !important;
+    background: var(--hl-paper-elev) !important;
+    color: var(--hl-ink) !important;
+    box-shadow: none !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-autoplay-btn:hover {
+    color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-autoplay-btn.is-playing {
+    background: var(--hl-rubric) !important;
+    color: #ffffff !important;
+  }
+
+  #himnario-app[data-edition="hl"] .hm-orb-caption {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    font-size: 12.5px !important;
+    color: var(--hl-ink-soft) !important;
+  }
+
+  /* Right Zone: Clean Flush Phrase Tools */
+  #himnario-app[data-edition="hl"] .hm-right-tools {
+    justify-content: flex-end !important;
+    gap: 5px !important;
+  }
+  @media (max-width: 820px) {
+    #himnario-app[data-edition="hl"] .hm-right-tools {
+      justify-content: center !important;
+    }
+  }
+
+  /* Studio Drawer */
+  #himnario-app[data-edition="hl"] .hm-studio-drawer {
+    background: var(--hl-paper-tint) !important;
+    border: none !important;
+    border-top: 1px solid var(--hl-rule) !important;
+    border-radius: 0 !important;
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+  }
+
+
+  /* ===================================================================
+     7. SALTERIO IMPRESA EDITION INTEGRATION (UNIFIED CANTATA STYLING)
+     =================================================================== */
+  #himnario-app[data-edition="hl"].has-salterio-dock-pad {
+    padding-bottom: 320px !important;
+  }
+
+  #himnario-app[data-edition="hl"] #salterio-app {
+    --od-font-book: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    --od-font-ui: 'EB Garamond', Georgia, serif;
+    --od-bg: transparent;
+    --od-surface: var(--hl-paper-elev);
+    --od-surface-2: var(--hl-paper-tint);
+    --od-ink: var(--hl-ink);
+    --od-muted: var(--hl-ink-soft);
+    --od-border: var(--hl-rule);
+    --od-rubric: var(--hl-rubric);
+    --od-season: var(--hl-rubric);
+    --od-season-soft: var(--hl-rubric-wash);
+    --od-note-hi: var(--hl-rubric);
+    --od-harm-hi: var(--hl-rubric);
+    --od-hold-bg: rgba(179, 16, 56, 0.09);
+    --od-rel-bg: rgba(179, 16, 56, 0.16);
+    --od-pill-active-bg: var(--hl-rubric);
+    --od-cy-gold: var(--hl-rubric);
+    --od-cy-gold-band: var(--hl-rule);
+    --od-cy-gold-soft: var(--hl-rubric-wash);
+    --od-cy-gold-border: var(--hl-rule);
+
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--hl-ink) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+  }
+
+  /* Office & Liturgical Season Running Bar */
+  #himnario-app[data-edition="hl"] #salterio-app .sl-office-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 0 10px 0;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--hl-rule-heavy);
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-season-label {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hl-rubric);
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-office-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  /* Psalm Card as Open Printed Spread */
+  #himnario-app[data-edition="hl"] #salterio-app .od-psalm-card {
+    background: var(--hl-paper-elev) !important;
+    border: 1px solid var(--hl-rule-light) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 16px 20px 24px !important;
+  }
+  @media (max-width: 640px) {
+    #himnario-app[data-edition="hl"] #salterio-app .od-psalm-card {
+      padding: 12px 12px 20px !important;
+    }
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-psalm-top {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--hl-rule) !important;
+    padding: 0 0 12px 0 !important;
+    margin-bottom: 12px !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-fold-kicker {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.13em !important;
+    text-transform: uppercase !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-psalm-heading {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 30px !important;
+    font-weight: 700 !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-psalm-meta {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    font-size: 15px !important;
+    color: var(--hl-ink-soft) !important;
+  }
+
+  /* Sharp Liturgical [P]/[C] Buttons in Salterio */
+  #himnario-app[data-edition="hl"] #salterio-app .od-pill-btn,
+  #himnario-app[data-edition="hl"] #salterio-app .od-icon-btn,
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-chip,
+  #himnario-app[data-edition="hl"] #salterio-app .od-mp-btn,
+  #himnario-app[data-edition="hl"] #salterio-app .od-ant-inline-play,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-tab,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-view-btn,
+  #himnario-app[data-edition="hl"] #salterio-app .od-psalm-select {
+    border-radius: 2px !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    background: var(--hl-paper-elev) !important;
+    color: var(--hl-ink) !important;
+    border: 1px solid var(--hl-slate) !important;
+    box-shadow: none !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-pill-btn:hover,
+  #himnario-app[data-edition="hl"] #salterio-app .od-icon-btn:hover,
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-chip:hover,
+  #himnario-app[data-edition="hl"] #salterio-app .od-mp-btn:hover,
+  #himnario-app[data-edition="hl"] #salterio-app .od-ant-inline-play:hover,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-tab:hover,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-view-btn:hover {
+    border-color: var(--hl-rubric) !important;
+    color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-pill-btn.is-active,
+  #himnario-app[data-edition="hl"] #salterio-app .od-icon-btn.is-active,
+  #himnario-app[data-edition="hl"] #salterio-app .od-icon-btn.is-playing,
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-chip.is-active,
+  #himnario-app[data-edition="hl"] #salterio-app .od-mp-btn.is-playing,
+  #himnario-app[data-edition="hl"] #salterio-app .od-ant-inline-play.is-playing,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-tab.is-active,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-view-btn.is-active {
+    background: var(--hl-rubric) !important;
+    border-color: var(--hl-rubric) !important;
+    color: #ffffff !important;
+  }
+
+  /* Salterio Trigger & Modal Picker Sheet */
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-trigger {
+    border-radius: 2px !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-left: 3px solid var(--hl-rubric) !important;
+    background: var(--hl-paper) !important;
+    box-shadow: none !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-trigger:hover {
+    border-color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-trigger-num {
+    color: var(--hl-rubric) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-sheet {
+    background: var(--hl-paper) !important;
+    background-image: none !important;
+    border: 1px solid var(--hl-slate) !important;
+    border-top: 3px solid var(--hl-rule-heavy) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 14px 40px rgba(35, 31, 32, 0.24) !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-title {
+    font-family: 'Cinzel', 'EB Garamond', Georgia, serif !important;
+    color: var(--hl-ink) !important;
+    letter-spacing: 0.06em !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-search-wrap,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-search {
+    border-radius: 2px !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-row,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-today-card {
+    border-radius: 2px !important;
+    background: var(--hl-paper-elev) !important;
+    background-image: none !important;
+    color: var(--hl-ink) !important;
+    border-color: var(--hl-rule) !important;
+    box-shadow: none !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile .sl-tile-num,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile .sl-tile-sub {
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile .sl-tile-mode {
+    color: var(--hl-ink-soft) !important;
+    opacity: 1 !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile:hover {
+    border-color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile:hover .sl-tile-num {
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile.is-today {
+    box-shadow: inset 0 3px 0 var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile.is-active {
+    background: var(--hl-rubric) !important;
+    background-image: none !important;
+    border-color: var(--hl-rubric) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile.is-active .sl-tile-num,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile.is-active .sl-tile-sub,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile.is-active .sl-tile-mode,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile.is-active .sl-tile-fav {
+    color: #ffffff !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile.is-active .sl-tile-mode {
+    opacity: 0.9 !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-tile-ant {
+    top: 3px !important;
+    right: 3px !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    padding: 2px 4px !important;
+    border-radius: 2px !important;
+    color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+    border: 1px solid rgba(179, 16, 56, 0.36) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-tile.is-active .sl-tile-ant {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.22) !important;
+    border-color: rgba(255, 255, 255, 0.48) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-row.is-active {
+    border-color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-row .sl-row-main {
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-psalm-row .sl-row-inc {
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-row-tag.is-ant,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-trigger-ant-badge {
+    color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+    border: 1px solid rgba(179, 16, 56, 0.36) !important;
+    font-weight: 700 !important;
+  }
+
+  /* Antiphon Blocks, Psalm Tone Scores & Pointed Verses */
+  #himnario-app[data-edition="hl"] #salterio-app .od-antiphon-block,
+  #himnario-app[data-edition="hl"] #salterio-app .od-score-wrap {
+    background: var(--hl-paper) !important;
+    background-image: none !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-antiphon-block {
+    border-left: 3px solid var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-antiphon-label,
+  #himnario-app[data-edition="hl"] #salterio-app .od-score-label {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-psalm-vnum,
+  #himnario-app[data-edition="hl"] #salterio-app .od-part-tag {
+    color: var(--hl-rubric) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    border-radius: 2px !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-part-badge {
+    border-radius: 2px !important;
+    background: var(--hl-rubric) !important;
+    border-color: var(--hl-rubric) !important;
+    color: #ffffff !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-weight: 800 !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-footer-meta {
+    margin-top: 18px !important;
+    padding-top: 12px !important;
+    border-top: 1px solid var(--hl-rule-heavy) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    color: var(--hl-ink-soft) !important;
+    text-align: center !important;
+  }
+
+  /* Engraved Staff, Clef & Notehead Colors in Salterio Scores */
+  #himnario-app[data-edition="hl"] #salterio-app svg g.staff > path,
+  #himnario-app[data-edition="hl"] #salterio-app svg g.barLine > path {
+    stroke: var(--hl-ink) !important;
+    stroke-opacity: 0.82 !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app svg g.clef,
+  #himnario-app[data-edition="hl"] #salterio-app svg g.clef use,
+  #himnario-app[data-edition="hl"] #salterio-app svg g.clef path,
+  #himnario-app[data-edition="hl"] #salterio-app svg g.keySig,
+  #himnario-app[data-edition="hl"] #salterio-app svg g.keySig use,
+  #himnario-app[data-edition="hl"] #salterio-app svg g.note,
+  #himnario-app[data-edition="hl"] #salterio-app svg .kp-neume-head:not(.is-hollow) {
+    fill: var(--hl-ink) !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app svg .kp-neume-head.is-hollow {
+    fill: none !important;
+    stroke: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app svg g.note.od-note-playing,
+  #himnario-app[data-edition="hl"] #salterio-app svg g.note.is-playing,
+  #himnario-app[data-edition="hl"] #salterio-app svg g.note.od-note-playing .kp-neume-head:not(.is-hollow),
+  #himnario-app[data-edition="hl"] #salterio-app svg g.note.is-playing .kp-neume-head:not(.is-hollow),
+  #himnario-app[data-edition="hl"] #salterio-app svg g.note.od-note-playing path {
+    fill: var(--hl-rubric) !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app svg g.note.od-note-playing .kp-neume-head.is-hollow,
+  #himnario-app[data-edition="hl"] #salterio-app svg g.note.is-playing .kp-neume-head.is-hollow {
+    fill: none !important;
+    stroke: var(--hl-rubric) !important;
+  }
+
+  /* ===================================================================
+     8. SALTERIO CHANT DOCK -> ARCHITECTURAL IMPRESA CANTOR CONSOLE
+     =================================================================== */
+  #himnario-app[data-edition="hl"] #salterio-app .od-psalter-corner,
+  #himnario-app[data-edition="hl"] #salterio-app .od-psalter-doodle,
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock::before {
+    display: none !important;
+  }
+
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock {
+    width: min(1020px, calc(100vw - 20px)) !important;
+    max-width: 1020px !important;
+    background: var(--hl-paper) !important;
+    background-image: none !important;
+    color: var(--hl-ink) !important;
+    border: 1px solid var(--hl-slate) !important;
+    border-top: 2.5px solid var(--hl-rule-heavy) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 -6px 26px rgba(35, 31, 32, 0.14) !important;
+    padding: 10px 18px 13px !important;
+  }
+
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-progress {
+    border-radius: 0 !important;
+    background: var(--hl-rule-light) !important;
+    height: 2px !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-progress-fill {
+    background: var(--hl-rubric) !important;
+  }
+
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock-top {
+    border-bottom: 1px solid var(--hl-rule) !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 8px !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-status {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-meta {
+    font-style: italic !important;
+    text-transform: none !important;
+    letter-spacing: 0.02em !important;
+    color: var(--hl-rubric) !important;
+    margin-left: 6px !important;
+  }
+
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-note-stage,
+  #himnario-app[data-edition="hl"] #salterio-app .od-ant-dock-stage {
+    position: relative !important;
+    background: var(--hl-paper-elev) !important;
+    background-image: none !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-staff-lines span {
+    background: var(--hl-ink) !important;
+    opacity: 0.55 !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-staff-clef {
+    color: var(--hl-ink) !important;
+    opacity: 0.92 !important;
+  }
+
+  /* Heart Favorites & Clickable Category Links (Cantata Impresa) */
+  #himnario-app[data-edition="hl"] .hm-mini-btn.hm-fav-btn {
+    padding: 3px 7px !important;
+    color: var(--hl-slate) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-mini-btn.hm-fav-btn:hover {
+    color: var(--hl-rubric) !important;
+    border-color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-mini-btn.hm-fav-btn.is-on {
+    background: var(--hl-rubric-wash) !important;
+    border-color: var(--hl-rubric) !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-fav-btn {
+    color: var(--hl-slate) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-fav-btn.is-fav,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-row-fav.is-fav,
+  #himnario-app[data-edition="hl"] #salterio-app .sl-tile-fav {
+    color: var(--hl-rubric) !important;
+    border-color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-fav-btn.is-fav {
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-tile-fav .sl-heart-ico {
+    width: 11px;
+    height: 11px;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .sl-picker-tab .sl-heart-ico {
+    width: 13px;
+    height: 13px;
+    margin-right: 4px;
+    vertical-align: -2px;
+  }
+  #himnario-app[data-edition="hl"] .hm-hc-credits {
+    padding-left: 46px !important;
+    margin-top: 3px !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 13px !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-meta-link {
+    text-decoration-color: rgba(179, 16, 56, 0.38) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-meta-link:hover {
+    color: var(--hl-rubric) !important;
+    text-decoration-color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-banner {
+    border-radius: 0 !important;
+    background: var(--hl-paper-elev) !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-top: 2px solid var(--hl-rule-heavy) !important;
+    border-left: 4px solid var(--hl-rubric) !important;
+    padding: 13px 16px !important;
+    margin: 12px 0 14px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-kicker {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 12.5px !important;
+    letter-spacing: 0.14em !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-title {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 24px !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-sub {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    font-size: 15px !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-dir-head {
+    border-bottom: 2px solid var(--hl-rule-heavy) !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 0 !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-dir-title {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 20px !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-dir-grid {
+    gap: 0 !important;
+    border-left: 1px solid var(--hl-rule-light) !important;
+    border-top: 1px solid var(--hl-rule-light) !important;
+    background: var(--hl-paper-elev) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-card {
+    border: none !important;
+    border-right: 1px solid var(--hl-rule-light) !important;
+    border-bottom: 1px solid var(--hl-rule-light) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 10px 15px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-card:hover {
+    background: var(--hl-rubric-wash) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-card-name {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 17px !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-card:hover .hm-cat-card-name {
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-card-cnt {
+    border-radius: 2px !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 12.5px !important;
+    color: var(--hl-rubric) !important;
+    background: var(--hl-rubric-wash) !important;
+    border: 1px solid var(--hl-rule) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-cat-card-nums {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 13.5px !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hc-scripture {
+    padding-left: 46px !important;
+    margin-top: 3px !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 13px !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-testament-head {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 13px !important;
+    letter-spacing: 0.14em !important;
+    color: var(--hl-rubric) !important;
+    border-bottom: 2px solid var(--hl-rule-heavy) !important;
+    padding: 16px 2px 6px !important;
+    margin: 0 !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-bible-inline {
+    border-radius: 0 !important;
+    background: var(--hl-paper) !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-top: 2px solid var(--hl-rule-heavy) !important;
+    border-left: 3.5px solid var(--hl-rubric) !important;
+    padding: 13px 16px !important;
+    margin-top: 12px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-hymn-card .hm-bible-inline {
+    margin-left: 46px !important;
+    padding: 10px 13px !important;
+  }
+  @media (max-width: 640px) {
+    #himnario-app[data-edition="hl"] .hm-hymn-card .hm-bible-inline {
+      margin-left: 0 !important;
+    }
+  }
+  #himnario-app[data-edition="hl"] .hm-bible-inline-head {
+    border-bottom-color: var(--hl-rule-light) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-bible-inline-ref {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 19px !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-bible-inline-ver {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 12px !important;
+    letter-spacing: 0.1em !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-bible-ver-sel {
+    border-radius: 2px !important;
+    border-color: var(--hl-slate) !important;
+    background: var(--hl-paper-elev) !important;
+    color: var(--hl-ink) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 13px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-bible-inline-
+
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-phrase-bar {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--hl-rule-light) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 19.5px !important;
+    color: var(--hl-ink) !important;
+    padding: 6px 4px 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Replace Salterio Glowing Bellows / Diamond Orb with Double-Ruled Impresa Cantor Bar */
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-stage {
+    display: flex !important;
+    justify-content: center !important;
+    padding: 2px 0 0 !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb,
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-antiphon {
+    width: auto !important;
+    min-width: 250px !important;
+    height: 40px !important;
+    padding: 0 22px !important;
+    border-radius: 2px !important;
+    background: var(--hl-rubric) !important;
+    background-image: none !important;
+    border: 1.5px solid var(--hl-rule-heavy) !important;
+    box-shadow: inset 0 0 0 2px var(--hl-paper-elev) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: none !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb:hover {
+    background: var(--hl-rubric-dark) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-holding,
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-releasing,
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-antiphon-playing {
+    background: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb > * {
+    display: none !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb::before {
+    content: "\2720  MANTENER PARA RECITAR";
+    color: #ffffff;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-holding::before {
+    content: "\2720  RECITANDO \00B7 SOLTAR EN CADENCIA";
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-releasing::before {
+    content: "\2720  CADENCIA\2026";
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-antiphon::before {
+    content: "\2720  MANTENER PARA CANTAR ANT\00CDFONA";
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-antiphon.is-antiphon-playing::before {
+    content: "\2720  CANTANDO ANT\00CDFONA\2026";
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-done::before {
+    content: "\21BA  REINICIAR SALMO";
+  }
