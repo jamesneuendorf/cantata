@@ -26,9 +26,12 @@
   min-height: 0 !important;
   height: auto !important;
   overflow: hidden;
-  background-color: #6b0c22 !important;
+  background-color: #740d26 !important;
   background-image:
-    linear-gradient(180deg, #54081a 0%, #6f0c24 52%, #59091c 100%) !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23f0d68a' stroke-opacity='0.11' stroke-width='1'%3E%3Cpath d='M36 20 H48 V36 H64 V48 H48 V64 H36 V48 H20 V36 H36 Z'/%3E%3Crect x='22' y='22' width='10' height='10'/%3E%3Crect x='52' y='22' width='10' height='10'/%3E%3Crect x='22' y='52' width='10' height='10'/%3E%3Crect x='52' y='52' width='10' height='10'/%3E%3Crect x='37' y='5' width='10' height='10'/%3E%3Crect x='37' y='69' width='10' height='10'/%3E%3Crect x='5' y='37' width='10' height='10'/%3E%3Crect x='69' y='37' width='10' height='10'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #56081b 0%, #740d26 52%, #5c091d 100%) !important;
+  background-size: 84px 84px, 100% 100% !important;
+  background-repeat: repeat, no-repeat !important;
 }
 .ct-sqs-hero-section .section-background,
 .ct-sqs-hero-section .section-border {
@@ -75,75 +78,49 @@ body:not(.sqs-edit-mode-active) .ct-sqs-hero-section .fe-block {
 }
 .ct-sqs-hero-section #ct-sqs-hero-header {
   background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
   border-bottom: none;
-  padding-top: calc(var(--header-height, 84px) + clamp(0.9rem, 2.2vw, 1.65rem));
-  padding-bottom: clamp(1.25rem, 2.8vw, 2rem);
+  padding-top: calc(var(--header-height, 84px) + clamp(1.1rem, 2.8vw, 2.2rem));
+  padding-bottom: clamp(1.35rem, 3.2vw, 2.4rem);
 }
 
 /* ==========================================================================
-   Encabezado Principal — Encuadernacion Carmesi + Frontispicio Impreso
+   Encabezado Principal — Oro sobre Fondo Carmesi con Patron de Cruces
    ========================================================================== */
 #ct-sqs-hero-header {
   --ct-cloth-top: #56081b;
   --ct-cloth-mid: #740d26;
   --ct-cloth-bot: #5c091d;
-  --ct-plate-bg: #fcfbf9;
-  --ct-plate-tint: #f5f2ec;
-  --ct-ink: #231f20;
-  --ct-ink-soft: #4a4647;
-  --ct-slate: #8e8c8d;
-  --ct-slate-soft: #bdb9b3;
-  --ct-silver-fill: #dad7d2;
-  --ct-rule: #cfc9bf;
-  --ct-rule-light: #e4dfd6;
-  --ct-rubric: #b31038;
-  --ct-staff: rgba(142, 140, 141, 0.24);
+  --ct-gold: #f0d68a;
+  --ct-gold-soft: rgba(246, 229, 184, 0.92);
+  --ct-gold-rule: rgba(240, 214, 138, 0.48);
 
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  padding: clamp(1.35rem, 3vw, 2.25rem) 14px clamp(1.35rem, 3vw, 2.15rem);
+  padding: clamp(2.1rem, 4.5vw, 3.35rem) 18px clamp(1.9rem, 4vw, 3rem);
   background-color: var(--ct-cloth-mid);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.075' stroke-width='1'%3E%3Cpath d='M36 20 H48 V36 H64 V48 H48 V64 H36 V48 H20 V36 H36 Z'/%3E%3Crect x='22' y='22' width='10' height='10'/%3E%3Crect x='52' y='22' width='10' height='10'/%3E%3Crect x='22' y='52' width='10' height='10'/%3E%3Crect x='52' y='52' width='10' height='10'/%3E%3Crect x='37' y='5' width='10' height='10'/%3E%3Crect x='37' y='69' width='10' height='10'/%3E%3Crect x='5' y='37' width='10' height='10'/%3E%3Crect x='69' y='37' width='10' height='10'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23f0d68a' stroke-opacity='0.11' stroke-width='1'%3E%3Cpath d='M36 20 H48 V36 H64 V48 H48 V64 H36 V48 H20 V36 H36 Z'/%3E%3Crect x='22' y='22' width='10' height='10'/%3E%3Crect x='52' y='22' width='10' height='10'/%3E%3Crect x='22' y='52' width='10' height='10'/%3E%3Crect x='52' y='52' width='10' height='10'/%3E%3Crect x='37' y='5' width='10' height='10'/%3E%3Crect x='37' y='69' width='10' height='10'/%3E%3Crect x='5' y='37' width='10' height='10'/%3E%3Crect x='69' y='37' width='10' height='10'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(180deg, var(--ct-cloth-top) 0%, var(--ct-cloth-mid) 52%, var(--ct-cloth-bot) 100%);
   background-size: 84px 84px, 100% 100%;
-  border-bottom: 3px solid #231f20;
+  background-repeat: repeat, no-repeat;
+  border-bottom: 1px solid var(--ct-gold-rule);
   font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
-  color: var(--ct-ink);
+  color: var(--ct-gold);
   text-align: center;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
 
-/* Armonia automatica con los modos Sepia y Oscuro de Cantata */
-body:has(#himnario-app[data-edition="hl"][data-theme="sepia"]) #ct-sqs-hero-header,
-#ct-sqs-hero-header[data-theme="sepia"] {
-  --ct-plate-bg: #f5efe2;
-  --ct-plate-tint: #ece4d2;
-  --ct-ink: #261f1a;
-  --ct-ink-soft: #574c43;
-  --ct-rule: #cbbba2;
-  --ct-rule-light: #dfd3be;
-  --ct-rubric: #9e1132;
-  --ct-silver-fill: #d8cebd;
-}
 body:has(#himnario-app[data-edition="hl"][data-theme="dark"]) #ct-sqs-hero-header,
 #ct-sqs-hero-header[data-theme="dark"] {
-  --ct-cloth-top: #1c080e;
-  --ct-cloth-mid: #2b0b14;
-  --ct-cloth-bot: #1a070c;
-  --ct-plate-bg: #171515;
-  --ct-plate-tint: #211d1d;
-  --ct-ink: #efeae2;
-  --ct-ink-soft: #b3aba0;
-  --ct-slate: #8f8880;
-  --ct-slate-soft: #635c56;
-  --ct-silver-fill: #353030;
-  --ct-rule: #3a3434;
-  --ct-rule-light: #2c2727;
-  --ct-rubric: #e04868;
-  --ct-staff: rgba(216, 208, 197, 0.14);
+  --ct-cloth-top: #26060e;
+  --ct-cloth-mid: #3d0916;
+  --ct-cloth-bot: #24050c;
+  --ct-gold: #f0d68a;
+  --ct-gold-soft: rgba(246, 229, 184, 0.90);
 }
 
 #ct-sqs-hero-header *,
@@ -152,157 +129,60 @@ body:has(#himnario-app[data-edition="hl"][data-theme="dark"]) #ct-sqs-hero-heade
   box-sizing: border-box;
 }
 
-/* Sutil banda superior de encuadernacion con filete doble */
 #ct-sqs-hero-header::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 70% 90% at 50% 45%, rgba(255, 248, 240, 0.06) 0%, rgba(15, 2, 6, 0.28) 100%);
+  background: radial-gradient(ellipse 68% 88% at 50% 48%, rgba(255, 232, 168, 0.08) 0%, rgba(15, 2, 6, 0.34) 100%);
 }
 
-/* Frontispicio Impreso — coincide con max-width: 1080px de Cantata */
-#ct-sqs-hero-header .ct-frontispiece {
+#ct-sqs-hero-header .ct-hero-inner {
   position: relative;
   z-index: 2;
-  max-width: 1080px;
+  max-width: 820px;
   margin: 0 auto;
-  background: var(--ct-plate-bg);
-  border: 1px solid var(--ct-rule);
-  border-top: 3px solid var(--ct-ink);
-  border-radius: 2px;
-  padding: clamp(1.25rem, 2.8vw, 1.95rem) clamp(1.1rem, 3.2vw, 2.6rem) clamp(1rem, 2.2vw, 1.45rem);
-  box-shadow:
-    0 1px 3px rgba(20, 8, 11, 0.22),
-    0 14px 36px rgba(20, 8, 11, 0.28);
-}
-
-/* Banda superior de emblemas sobre pentagrama grabado muy sutil */
-#ct-sqs-hero-header .ct-emblem-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: clamp(0.75rem, 2.5vw, 2rem);
-  margin: 0 auto clamp(0.85rem, 2vw, 1.25rem);
-  padding: 2px 0;
-}
-
-/* Pentagrama editorial de 5 lineas grabadas detras de los emblemas */
-#ct-sqs-hero-header .ct-staff-bg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 29px;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--ct-staff) 0px,
-    var(--ct-staff) 1px,
-    transparent 1px,
-    transparent 7px
-  );
-  z-index: 0;
-}
-
-#ct-sqs-hero-header .ct-side-medallion {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  justify-self: center;
-  padding: 4px 12px;
-  background: var(--ct-plate-bg);
-}
-#ct-sqs-hero-header .ct-side-svg {
-  width: 56px;
-  height: 56px;
-  display: block;
-}
-#ct-sqs-hero-header .ct-side-caption {
-  font-family: 'Cinzel', 'EB Garamond', Georgia, serif;
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ct-ink-soft);
-  line-height: 1.1;
-  white-space: nowrap;
 }
 
-#ct-sqs-hero-header .ct-center-emblem {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 18px;
-  background: var(--ct-plate-bg);
-}
-#ct-sqs-hero-header .ct-mosaic-svg {
-  width: clamp(74px, 9.5vw, 94px);
-  height: clamp(74px, 9.5vw, 94px);
-  display: block;
+#ct-sqs-hero-header .ct-hero-rule {
+  width: min(220px, 56%);
+  height: 1px;
+  margin: 0 auto 0.85rem;
+  background: linear-gradient(90deg, rgba(240, 214, 138, 0) 0%, var(--ct-gold-rule) 50%, rgba(240, 214, 138, 0) 100%);
 }
 
-/* Bloque de titulo enmarcado por filetes carmesi (Portada Himnario Luterano p. 4) */
-#ct-sqs-hero-header .ct-title-band {
-  border-top: 1px solid var(--ct-rubric);
-  border-bottom: 1px solid var(--ct-rubric);
-  padding: clamp(0.6rem, 1.5vw, 0.9rem) 0.5rem clamp(0.65rem, 1.6vw, 0.95rem);
-  margin: 0 auto;
+#ct-sqs-hero-header .ct-hero-rule.is-bottom {
+  margin: 0.85rem auto 0;
 }
 
 #ct-sqs-hero-header .ct-hero-title {
   margin: 0;
   padding: 0;
   font-family: 'Cinzel', 'EB Garamond', Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  font-size: clamp(1.95rem, 4.6vw, 3.1rem);
-  line-height: 1.05;
-  letter-spacing: 0.16em;
-  text-indent: 0.16em;
-  color: var(--ct-ink);
+  font-weight: 600;
+  font-size: clamp(2.15rem, 5.2vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  color: var(--ct-gold);
   text-transform: uppercase;
+  text-shadow: 0 2px 16px rgba(18, 2, 6, 0.65);
 }
 
 #ct-sqs-hero-header .ct-hero-subtitle {
-  margin: 0.32rem 0 0;
+  margin: 0.5rem 0 0;
   padding: 0;
   font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(1.05rem, 2vw, 1.32rem);
-  line-height: 1.3;
-  color: var(--ct-rubric);
-  letter-spacing: 0.015em;
-}
-
-/* Colofon editorial inferior */
-#ct-sqs-hero-header .ct-colophon {
-  margin-top: clamp(0.65rem, 1.5vw, 0.9rem);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem 0.7rem;
-  font-family: 'EB Garamond', Georgia, serif;
-  font-size: clamp(0.76rem, 1.3vw, 0.86rem);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ct-ink-soft);
+  font-size: clamp(1.08rem, 2.2vw, 1.38rem);
   line-height: 1.35;
-}
-#ct-sqs-hero-header .ct-colophon-cross {
-  color: var(--ct-rubric);
-  font-size: 0.82em;
-  letter-spacing: 0;
-  user-select: none;
+  color: var(--ct-gold-soft);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 10px rgba(18, 2, 6, 0.6);
 }
 
 /* Evita duplicar la cabecera interna cuando este encabezado ya preside la pagina */
@@ -312,130 +192,36 @@ body:has(#ct-sqs-hero-header) #himnario-app[data-edition="hl"] .hl-masthead {
 
 @media (max-width: 680px) {
   .ct-sqs-hero-section #ct-sqs-hero-header {
-    padding-top: calc(var(--header-height, 64px) + 0.65rem);
-    padding-bottom: 0.95rem;
+    padding-top: calc(var(--header-height, 64px) + 0.8rem);
+    padding-bottom: 1.15rem;
   }
   #ct-sqs-hero-header {
-    padding: 0.95rem 10px 1rem;
+    padding: 1.45rem 14px 1.35rem;
   }
-  #ct-sqs-hero-header .ct-frontispiece {
-    padding: 1rem 0.9rem 0.85rem;
+  #ct-sqs-hero-header .ct-hero-rule {
+    margin-bottom: 0.6rem;
   }
-  #ct-sqs-hero-header .ct-side-medallion {
-    padding: 2px 6px;
-  }
-  #ct-sqs-hero-header .ct-side-svg {
-    width: 42px;
-    height: 42px;
-  }
-  #ct-sqs-hero-header .ct-side-caption {
-    font-size: 0.56rem;
-    letter-spacing: 0.11em;
-  }
-  #ct-sqs-hero-header .ct-center-emblem {
-    padding: 0 10px;
-  }
-  #ct-sqs-hero-header .ct-mosaic-svg {
-    width: 68px;
-    height: 68px;
+  #ct-sqs-hero-header .ct-hero-rule.is-bottom {
+    margin-top: 0.6rem;
   }
   #ct-sqs-hero-header .ct-hero-title {
-    font-size: clamp(1.65rem, 7vw, 2.25rem);
-    letter-spacing: 0.13em;
-    text-indent: 0.13em;
+    font-size: clamp(1.8rem, 7.6vw, 2.45rem);
+    letter-spacing: 0.15em;
+    text-indent: 0.15em;
   }
-  #ct-sqs-hero-header .ct-colophon {
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    gap: 0.25rem 0.45rem;
-  }
-}
-
-@media (max-width: 420px) {
-  #ct-sqs-hero-header .ct-side-medallion {
-    display: none;
-  }
-  #ct-sqs-hero-header .ct-emblem-row {
-    grid-template-columns: 1fr;
+  #ct-sqs-hero-header .ct-hero-subtitle {
+    margin-top: 0.35rem;
+    font-size: 1rem;
   }
 }
 </style>
 
-<header id="ct-sqs-hero-header" data-single-block="1" role="banner" aria-label="Cantata — Himnario Luterano">
-  <div class="ct-frontispiece">
-
-    <div class="ct-emblem-row" aria-hidden="true">
-      <div class="ct-staff-bg"></div>
-
-      <!-- Medallon Izquierdo: Arte de la seccion HIMNOS (Cruz + Himnario abierto y lira) -->
-      <div class="ct-side-medallion">
-        <svg class="ct-side-svg" viewBox="0 0 80 80" focusable="false">
-          <path d="M30 8 H50 V30 H72 V50 H50 V72 H30 V50 H8 V30 H30 Z" fill="none" stroke="var(--ct-slate)" stroke-width="1.8" stroke-linejoin="miter"/>
-          <!-- Lira / arpa de alabanza surgiendo sobre el himnario abierto -->
-          <path d="M32 37 C28 29, 29 20, 34 15 C36 13, 38 14.5, 36.8 17.5 C34.5 23, 34.8 31, 36.2 37" fill="none" stroke="var(--ct-rubric)" stroke-width="2.1" stroke-linecap="round"/>
-          <path d="M48 37 C52 29, 51 20, 46 15 C44 13, 42 14.5, 43.2 17.5 C45.5 23, 45.2 31, 43.8 37" fill="none" stroke="var(--ct-rubric)" stroke-width="2.1" stroke-linecap="round"/>
-          <path d="M33.5 19.5 Q40 22.5 46.5 19.5" fill="none" stroke="var(--ct-rubric)" stroke-width="1.6" stroke-linecap="round"/>
-          <line x1="37" y1="21" x2="37" y2="37" stroke="var(--ct-rubric)" stroke-width="1.15"/>
-          <line x1="40" y1="21.5" x2="40" y2="38" stroke="var(--ct-rubric)" stroke-width="1.15"/>
-          <line x1="43" y1="21" x2="43" y2="37" stroke="var(--ct-rubric)" stroke-width="1.15"/>
-          <!-- Himnario abierto en carmesi estilo xilografia -->
-          <path d="M16 54 C22 48, 32 48, 40 53 C48 48, 58 48, 64 54 L59 38 C53 34, 45 35, 40 40 C35 35, 27 34, 21 38 Z" fill="var(--ct-plate-bg)" stroke="var(--ct-rubric)" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M40 40 V53" stroke="var(--ct-rubric)" stroke-width="1.8"/>
-          <path d="M16 54 C24 57, 33 56.5, 40 53 C47 56.5, 56 57, 64 54" fill="none" stroke="var(--ct-rubric)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="ct-side-caption">Himnos &middot; 670</span>
-      </div>
-
-      <!-- Emblema Central: Cruz Mosaico Oficial de Portada del Himnario Luterano (2022) -->
-      <div class="ct-center-emblem">
-        <svg class="ct-mosaic-svg" viewBox="0 0 120 120" focusable="false">
-          <!-- 4 cuadros cardinales exteriores -->
-          <rect x="52" y="4" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
-          <rect x="52" y="100" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
-          <rect x="4" y="52" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
-          <rect x="100" y="52" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
-          <!-- 4 cuadros angulares interiores -->
-          <rect x="27" y="27" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
-          <rect x="77" y="27" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
-          <rect x="27" y="77" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
-          <rect x="77" y="77" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
-          <!-- Cruz central contorneada en carmesi rubrica con cruz interior plateada -->
-          <path d="M49 26 H71 V49 H94 V71 H71 V94 H49 V71 H26 V49 H49 Z" fill="var(--ct-plate-bg)" stroke="var(--ct-rubric)" stroke-width="2.5" stroke-linejoin="miter"/>
-          <path d="M54.2 31.2 H65.8 V54.2 H88.8 V65.8 H65.8 V88.8 H54.2 V65.8 H31.2 V54.2 H54.2 Z" fill="var(--ct-silver-fill)"/>
-        </svg>
-      </div>
-
-      <!-- Medallon Derecho: Arte de la seccion LOS SALMOS (Cruz + Arpa del Salterio) -->
-      <div class="ct-side-medallion">
-        <svg class="ct-side-svg" viewBox="0 0 80 80" focusable="false">
-          <path d="M30 8 H50 V30 H72 V50 H50 V72 H30 V50 H8 V30 H30 Z" fill="none" stroke="var(--ct-slate)" stroke-width="1.8" stroke-linejoin="miter"/>
-          <!-- Arpa de David estilo xilografia carmesi (Salterio HL p. 1) -->
-          <path d="M27 56 C18 45, 20 27, 29 19 C31.5 16.5, 34.5 17.5, 33 21 C27.5 31, 27 45, 35 55 C41 61, 49 62, 54 58 C57 55.5, 56.5 47, 53 38 C50.5 31.5, 51 24.5, 55.5 21.5 C57.5 20.2, 55.2 18.2, 52.5 20 C46.5 24, 38 25.5, 31.5 21.5" fill="var(--ct-plate-bg)" stroke="var(--ct-rubric)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M27 56 C33 63, 45 64.5, 54 58" fill="none" stroke="var(--ct-rubric)" stroke-width="2.8" stroke-linecap="round"/>
-          <!-- Cuerdas del salterio -->
-          <line x1="33.5" y1="23" x2="34.5" y2="54.5" stroke="var(--ct-rubric)" stroke-width="1.2"/>
-          <line x1="38" y1="24" x2="39.5" y2="58.5" stroke="var(--ct-rubric)" stroke-width="1.2"/>
-          <line x1="42.5" y1="24.2" x2="44.5" y2="59.5" stroke="var(--ct-rubric)" stroke-width="1.2"/>
-          <line x1="47" y1="23.5" x2="49.5" y2="59" stroke="var(--ct-rubric)" stroke-width="1.2"/>
-          <line x1="51.2" y1="22" x2="53.8" y2="56.5" stroke="var(--ct-rubric)" stroke-width="1.2"/>
-        </svg>
-        <span class="ct-side-caption">Salterio &middot; 150</span>
-      </div>
-    </div>
-
-    <div class="ct-title-band">
-      <h1 class="ct-hero-title">Cantata</h1>
-      <p class="ct-hero-subtitle">Aprender los Tesoros de la M&uacute;sica Luterana</p>
-    </div>
-
-    <div class="ct-colophon">
-      <span>Himnario Luterano</span>
-      <span class="ct-colophon-cross" aria-hidden="true">&#10016;</span>
-      <span>Cantoral, Salterio y Estudio</span>
-      <span class="ct-colophon-cross" aria-hidden="true">&#10016;</span>
-      <span>Misi&oacute;n Luterana de Puerto Rico</span>
-    </div>
-
+<header id="ct-sqs-hero-header" data-single-block="1" role="banner" aria-label="Cantata — Aprender los Tesoros de la M&uacute;sica Luterana">
+  <div class="ct-hero-inner">
+    <span class="ct-hero-rule" aria-hidden="true"></span>
+    <h1 class="ct-hero-title">Cantata</h1>
+    <p class="ct-hero-subtitle">Aprender los Tesoros de la M&uacute;sica Luterana</p>
+    <span class="ct-hero-rule is-bottom" aria-hidden="true"></span>
   </div>
 </header>
 
@@ -449,7 +235,7 @@ body:has(#ct-sqs-hero-header) #himnario-app[data-edition="hl"] .hl-masthead {
     var parentSection = hero.closest ? hero.closest('section.page-section, .page-section') : null;
     if (parentSection && hero.getAttribute('data-single-block') !== '1' && !parentSection.querySelector('#himnario-app')) {
       parentSection.classList.add('ct-sqs-hero-section');
-      parentSection.style.borderBottom = '3px solid #231f20';
+      parentSection.style.borderBottom = '1px solid rgba(240, 214, 138, 0.48)';
     }
 
     /* Sincroniza tema Claro / Sepia / Oscuro si el usuario cambia el tema en Cantata */
