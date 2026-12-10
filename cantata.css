@@ -5892,3 +5892,350 @@
   #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-done::before {
     content: "\21BA  REINICIAR SALMO";
   }
+
+  /* ==========================================================================
+     PARITY UPGRADES: DARK-MODE SVG NOTATION, IN-READER KARAOKE & MOBILE DOCKS
+     ========================================================================== */
+  #himnario-app[data-edition="hl"] svg g.keyAccid use,
+  #himnario-app[data-edition="hl"] svg g.rest,
+  #himnario-app[data-edition="hl"] svg g.rest use,
+  #himnario-app[data-edition="hl"] svg g.rest path,
+  #himnario-app[data-edition="hl"] svg g.accid use,
+  #himnario-app[data-edition="hl"] svg g.accid path,
+  #himnario-app[data-edition="hl"] svg g.flag use,
+  #himnario-app[data-edition="hl"] svg g.flag path,
+  #himnario-app[data-edition="hl"] svg g.dots use,
+  #himnario-app[data-edition="hl"] svg g.dots path,
+  #himnario-app[data-edition="hl"] svg g.dots ellipse,
+  #himnario-app[data-edition="hl"] svg g.beam path,
+  #himnario-app[data-edition="hl"] svg g.tie path,
+  #himnario-app[data-edition="hl"] svg g.tie use,
+  #himnario-app[data-edition="hl"] svg g.slur path,
+  #himnario-app[data-edition="hl"] svg g.syl text,
+  #himnario-app[data-edition="hl"] svg g.syl tspan {
+    fill: var(--hl-ink) !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] svg g.note.is-sung g.flag use,
+  #himnario-app[data-edition="hl"] svg g.note.is-sung g.flag path,
+  #himnario-app[data-edition="hl"] svg g.note.is-sung g.dots use,
+  #himnario-app[data-edition="hl"] svg g.note.is-sung g.dots path,
+  #himnario-app[data-edition="hl"] svg g.note.is-sung g.dots ellipse,
+  #himnario-app[data-edition="hl"] svg g.note.is-sung g.accid use,
+  #himnario-app[data-edition="hl"] svg g.note.is-sung g.accid path {
+    fill: rgba(179, 16, 56, 0.65) !important;
+  }
+  #himnario-app[data-edition="hl"] svg g.note.is-playing g.flag use,
+  #himnario-app[data-edition="hl"] svg g.note.is-playing g.flag path,
+  #himnario-app[data-edition="hl"] svg g.note.is-playing g.dots use,
+  #himnario-app[data-edition="hl"] svg g.note.is-playing g.dots path,
+  #himnario-app[data-edition="hl"] svg g.note.is-playing g.dots ellipse,
+  #himnario-app[data-edition="hl"] svg g.note.is-playing g.accid use,
+  #himnario-app[data-edition="hl"] svg g.note.is-playing g.accid path,
+  #himnario-app[data-edition="hl"] svg g.note.od-note-playing g.flag use,
+  #himnario-app[data-edition="hl"] svg g.note.od-note-playing g.flag path,
+  #himnario-app[data-edition="hl"] svg g.note.od-note-playing g.dots use,
+  #himnario-app[data-edition="hl"] svg g.note.od-note-playing g.dots path,
+  #himnario-app[data-edition="hl"] svg g.note.od-note-playing g.dots ellipse,
+  #himnario-app[data-edition="hl"] svg g.note.od-note-playing g.accid use,
+  #himnario-app[data-edition="hl"] svg g.note.od-note-playing g.accid path {
+    fill: var(--hl-rubric) !important;
+    stroke: var(--hl-rubric) !important;
+  }
+
+  /* Zero-jiggle live syllable karaoke inside main hymn reader (.hm-line.is-active-line) */
+  #himnario-app[data-edition="hl"] .hm-line .hm-syl {
+    display: inline;
+  }
+  #himnario-app[data-edition="hl"] .hm-line .hm-syl.is-sung {
+    color: var(--hl-ink-soft);
+    opacity: 0.72;
+  }
+  #himnario-app[data-edition="hl"] .hm-line .hm-syl.is-current {
+    color: var(--hl-rubric) !important;
+    background: rgba(179, 16, 56, 0.16);
+    border-bottom: 2px solid var(--hl-rubric);
+    padding: 0 2px;
+    margin: 0 -2px;
+    border-radius: 2px;
+    font-weight: 700;
+  }
+
+  /* Dynamic bottom clearance & minimized state for both Cantor Console Docks */
+  #himnario-app[data-edition="hl"].has-dock-pad {
+    padding-bottom: calc(var(--hm-active-dock-h, 250px) + 32px) !important;
+  }
+  #himnario-app[data-edition="hl"].has-salterio-dock-pad {
+    padding-bottom: calc(var(--sl-active-dock-h, 230px) + 32px) !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock.is-minimized .od-chant-dock-body,
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock.is-minimized .od-chant-progress {
+    display: none !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock.is-minimized .od-chant-dock-top,
+  #himnario-app[data-edition="hl"] #hmDock.is-minimized .hm-dock-top {
+    border-bottom: none !important;
+    border-top: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock.is-minimized,
+  #himnario-app[data-edition="hl"] #hmDock.is-minimized {
+    padding-top: 8px !important;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Mobile-friendly Cantata adaptation (<= 680px):
+     Top >= 65-72% of screen stays open for Hymn/Psalm verses; status/stanzas/Estudio moved to BOTTOM */
+  @media (max-width: 680px) {
+    #himnario-app[data-edition="hl"] {
+      padding: 12px 10px 32px !important;
+    }
+    #himnario-app[data-edition="hl"].has-dock-pad {
+      padding-bottom: calc(var(--hm-active-dock-h, 230px) + 40px) !important;
+    }
+    #himnario-app[data-edition="hl"].has-salterio-dock-pad {
+      padding-bottom: calc(var(--sl-active-dock-h, 210px) + 40px) !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock,
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock {
+      display: flex !important;
+      flex-direction: column !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 46vh !important;
+      max-height: 46dvh !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      border-left: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      border-radius: 0 !important;
+      transform: translateY(105%) !important;
+      padding: 6px 10px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+      box-shadow: 0 -4px 18px rgba(20, 15, 12, 0.22) !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock.is-studio-open {
+      max-height: 68vh !important;
+      max-height: 68dvh !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock.is-visible,
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock.is-visible {
+      transform: translateY(0) !important;
+    }
+
+    /* Mobile Hymn Dock: Score + Hold Bar + Controls FIRST; Stanzas/Status/Estudio/Minimize at BOTTOM */
+    #himnario-app[data-edition="hl"] #hmDock .hm-dock-
+    #himnario-app[data-edition="hl"] #hmDock .hm-dock-top {
+      order: 2 !important;
+      border-bottom: none !important;
+      border-top: 1px solid var(--hl-rule) !important;
+      padding: 5px 0 0 !important;
+      margin: 6px 0 0 !important;
+      gap: 4px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-dock-status {
+      font-size: 11.5px !important;
+      letter-spacing: 0.04em !important;
+      gap: 5px !important;
+      min-width: 0 !important;
+      line-height: 1.2 !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-phrase-pill {
+      padding-left: 6px !important;
+      font-size: 11.5px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-dock-top-right {
+      width: 100% !important;
+      justify-content: space-between !important;
+      flex-wrap: nowrap !important;
+      gap: 4px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-verse-bar {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      gap: 3px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-verse-bar::-webkit-scrollbar { display: none; }
+    #himnario-app[data-edition="hl"] #hmDock .hm-v-chip {
+      flex: 0 0 auto !important;
+      min-width: 24px !important;
+      height: 24px !important;
+      line-height: 22px !important;
+      font-size: 12px !important;
+      padding: 0 5px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-dock-top-right .hm-action-chip {
+      flex: 0 0 auto !important;
+      padding: 3px 7px !important;
+      font-size: 11.5px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-score-stage {
+      padding: 2px 6px 2px !important;
+      margin: 0 0 6px !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-score-stage::-webkit-scrollbar { display: none; }
+    #himnario-app[data-edition="hl"] #hmDock .hm-score-slot {
+      min-height: 58px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-score-slot svg {
+      max-height: 84px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-controls-grid {
+      grid-template-columns: 1fr !important;
+      grid-template-areas: "orb" "tools" "tempo" !important;
+      gap: 5px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-orb-wrap {
+      gap: 0 !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-orb-row {
+      width: 100% !important;
+      display: flex !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-orb {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      height: 38px !important;
+      padding: 0 10px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-orb::before {
+      font-size: 11.5px !important;
+      letter-spacing: 0.07em !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-autoplay-btn {
+      width: 42px !important;
+      height: 38px !important;
+      flex: 0 0 auto !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-orb-caption {
+      display: none !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-right-tools {
+      justify-content: space-between !important;
+      flex-wrap: nowrap !important;
+      gap: 4px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-right-tools .hm-action-chip {
+      flex: 1 1 auto !important;
+      padding: 4px 5px !important;
+      font-size: 12px !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock:not(.is-studio-open) .hm-tempo-box {
+      display: none !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-tempo-box {
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding-top: 2px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-tempo-head {
+      flex: 0 0 auto !important;
+      font-size: 12.5px !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-tempo-word {
+      display: none !important;
+    }
+    #himnario-app[data-edition="hl"] #hmDock .hm-slider-row {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+    }
+
+    /* Mobile Salterio Dock: Note/Antiphon stage + Phrase + Hold Bar FIRST; Status/Controls at BOTTOM */
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-progress {
+      order: 0 !important;
+      margin: 0 0 4px !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock-
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock-top {
+      order: 2 !important;
+      border-bottom: none !important;
+      border-top: 1px solid var(--hl-rule) !important;
+      padding: 5px 0 0 !important;
+      margin: 5px 0 0 !important;
+      gap: 4px !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-status {
+      font-size: 12px !important;
+      letter-spacing: 0.04em !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      min-width: 0 !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-meta {
+      font-size: 11px !important;
+      margin-left: 4px !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-mini-tools {
+      gap: 3px !important;
+      flex-shrink: 0 !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-mini-tools .od-icon-btn {
+      width: 26px !important;
+      height: 26px !important;
+      font-size: 13px !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-tools-sep {
+      display: none !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-note-stage {
+      height: 42px !important;
+      margin: 1px 0 4px !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-ant-dock-stage {
+      padding: 2px 6px !important;
+      margin: 1px 0 4px !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-ant-dock-scroll svg {
+      height: 70px !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-phrase-bar {
+      font-size: 15.5px !important;
+      line-height: 1.26 !important;
+      padding: 4px 8px !important;
+      margin: 2px 0 5px !important;
+      max-height: 44px !important;
+      overflow-y: auto !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb,
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb.is-antiphon {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 40px !important;
+      padding: 0 10px !important;
+    }
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-orb::before {
+      font-size: 11.5px !important;
+      letter-spacing: 0.06em !important;
+    }
+
+    /* Mobile Readers */
+    #himnario-app[data-edition="hl"] .hm-reader-card {
+      padding: 12px 11px 18px !important;
+    }
+    #himnario-app[data-edition="hl"] .hm-reader-num {
+      font-size: 26px !important;
+      padding-right: 10px !important;
+    }
+    #himnario-app[data-edition="hl"] .hm-reader-title {
+      font-size: 21px !important;
+    }
+    #himnario-app[data-edition="hl"] .hm-stanzas-list {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+  }

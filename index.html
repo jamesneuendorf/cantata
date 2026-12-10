@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="cantata.css?v=53a9e517">
+  <link rel="stylesheet" href="cantata.css?v=0366323f">
   <style>
     body{margin:0;padding:0 0 36px;background:#eae6de;}
     body:has(#himnario-app[data-edition="hl"][data-theme="sepia"]){background:#dfd6c5;}
@@ -20,34 +20,37 @@
 </head>
 <body>
 <style>
-.hm-sqs-hero-section {
+/* Integracion con la seccion superior de Squarespace 7.1 (fondo tras el menu) */
+.ct-sqs-hero-section {
   position: relative;
   min-height: 0 !important;
   height: auto !important;
   overflow: hidden;
-  transition: background-color 0.35s ease;
+  background-color: #6b0c22 !important;
+  background-image:
+    linear-gradient(180deg, #54081a 0%, #6f0c24 52%, #59091c 100%) !important;
 }
-.hm-sqs-hero-section .section-background,
-.hm-sqs-hero-section .section-border {
+.ct-sqs-hero-section .section-background,
+.ct-sqs-hero-section .section-border {
   background-color: transparent !important;
   background-image: none !important;
 }
-.hm-sqs-hero-section .section-background img,
-.hm-sqs-hero-section .section-background video {
+.ct-sqs-hero-section .section-background img,
+.ct-sqs-hero-section .section-background video {
   display: none !important;
 }
-.hm-sqs-hero-section .section-background .section-background-overlay {
+.ct-sqs-hero-section .section-background .section-background-overlay {
   opacity: 0 !important;
   background: transparent !important;
 }
-.hm-sqs-hero-section .content-wrapper,
-.hm-sqs-hero-section .content,
-.hm-sqs-hero-section .sqs-layout,
-.hm-sqs-hero-section .sqs-row,
-.hm-sqs-hero-section .sqs-col-12,
-.hm-sqs-hero-section .sqs-block,
-.hm-sqs-hero-section .sqs-block-code,
-.hm-sqs-hero-section .sqs-block-content {
+.ct-sqs-hero-section .content-wrapper,
+.ct-sqs-hero-section .content,
+.ct-sqs-hero-section .sqs-layout,
+.ct-sqs-hero-section .sqs-row,
+.ct-sqs-hero-section .sqs-col-12,
+.ct-sqs-hero-section .sqs-block,
+.ct-sqs-hero-section .sqs-block-code,
+.ct-sqs-hero-section .sqs-block-content {
   position: relative;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
@@ -56,397 +59,423 @@
   min-height: 0 !important;
   height: auto !important;
 }
-.hm-sqs-hero-section .content-wrapper { z-index: 2; }
-body:not(.sqs-edit-mode-active) .hm-sqs-hero-section .fluid-engine {
+.ct-sqs-hero-section .content-wrapper { z-index: 2; }
+body:not(.sqs-edit-mode-active) .ct-sqs-hero-section .fluid-engine {
   display: block !important;
   grid-template-rows: auto !important;
   row-gap: 0 !important;
   min-height: 0 !important;
   height: auto !important;
 }
-body:not(.sqs-edit-mode-active) .hm-sqs-hero-section .fe-block {
+body:not(.sqs-edit-mode-active) .ct-sqs-hero-section .fe-block {
   grid-area: auto !important;
   position: relative !important;
   min-height: 0 !important;
   height: auto !important;
 }
-.hm-sqs-hero-section .hm-sqs-section-ambient {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-.hm-sqs-hero-section #hm-sqs-hero-header {
+.ct-sqs-hero-section #ct-sqs-hero-header {
   background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
   border-bottom: none;
-  padding-top: calc(var(--header-height, 84px) + clamp(1.1rem, 2.8vw, 2.2rem));
-  padding-bottom: clamp(1.35rem, 3.2vw, 2.4rem);
+  padding-top: calc(var(--header-height, 84px) + clamp(0.9rem, 2.2vw, 1.65rem));
+  padding-bottom: clamp(1.25rem, 2.8vw, 2rem);
 }
 
-#hm-sqs-hero-header {
+/* ==========================================================================
+   Encabezado Principal — Encuadernacion Carmesi + Frontispicio Impreso
+   ========================================================================== */
+#ct-sqs-hero-header {
+  --ct-cloth-top: #56081b;
+  --ct-cloth-mid: #740d26;
+  --ct-cloth-bot: #5c091d;
+  --ct-plate-bg: #fcfbf9;
+  --ct-plate-tint: #f5f2ec;
+  --ct-ink: #231f20;
+  --ct-ink-soft: #4a4647;
+  --ct-slate: #8e8c8d;
+  --ct-slate-soft: #bdb9b3;
+  --ct-silver-fill: #dad7d2;
+  --ct-rule: #cfc9bf;
+  --ct-rule-light: #e4dfd6;
+  --ct-rubric: #b31038;
+  --ct-staff: rgba(142, 140, 141, 0.24);
+
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  padding: clamp(2.1rem, 4.4vw, 3.3rem) 1.25rem clamp(1.55rem, 3.4vw, 2.5rem);
-  text-align: center;
-  color: #fcf8ef;
-  background-color: #9b1c31;
-  border-bottom: 1px solid rgba(232, 206, 146, 0.38);
+  padding: clamp(1.35rem, 3vw, 2.25rem) 14px clamp(1.35rem, 3vw, 2.15rem);
+  background-color: var(--ct-cloth-mid);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.075' stroke-width='1'%3E%3Cpath d='M36 20 H48 V36 H64 V48 H48 V64 H36 V48 H20 V36 H36 Z'/%3E%3Crect x='22' y='22' width='10' height='10'/%3E%3Crect x='52' y='22' width='10' height='10'/%3E%3Crect x='22' y='52' width='10' height='10'/%3E%3Crect x='52' y='52' width='10' height='10'/%3E%3Crect x='37' y='5' width='10' height='10'/%3E%3Crect x='37' y='69' width='10' height='10'/%3E%3Crect x='5' y='37' width='10' height='10'/%3E%3Crect x='69' y='37' width='10' height='10'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--ct-cloth-top) 0%, var(--ct-cloth-mid) 52%, var(--ct-cloth-bot) 100%);
+  background-size: 84px 84px, 100% 100%;
+  border-bottom: 3px solid #231f20;
   font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  color: var(--ct-ink);
+  text-align: center;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
-#hm-sqs-hero-header *,
-#hm-sqs-hero-header *::before,
-#hm-sqs-hero-header *::after {
+
+/* Armonia automatica con los modos Sepia y Oscuro de Cantata */
+body:has(#himnario-app[data-edition="hl"][data-theme="sepia"]) #ct-sqs-hero-header,
+#ct-sqs-hero-header[data-theme="sepia"] {
+  --ct-plate-bg: #f5efe2;
+  --ct-plate-tint: #ece4d2;
+  --ct-ink: #261f1a;
+  --ct-ink-soft: #574c43;
+  --ct-rule: #cbbba2;
+  --ct-rule-light: #dfd3be;
+  --ct-rubric: #9e1132;
+  --ct-silver-fill: #d8cebd;
+}
+body:has(#himnario-app[data-edition="hl"][data-theme="dark"]) #ct-sqs-hero-header,
+#ct-sqs-hero-header[data-theme="dark"] {
+  --ct-cloth-top: #1c080e;
+  --ct-cloth-mid: #2b0b14;
+  --ct-cloth-bot: #1a070c;
+  --ct-plate-bg: #171515;
+  --ct-plate-tint: #211d1d;
+  --ct-ink: #efeae2;
+  --ct-ink-soft: #b3aba0;
+  --ct-slate: #8f8880;
+  --ct-slate-soft: #635c56;
+  --ct-silver-fill: #353030;
+  --ct-rule: #3a3434;
+  --ct-rule-light: #2c2727;
+  --ct-rubric: #e04868;
+  --ct-staff: rgba(216, 208, 197, 0.14);
+}
+
+#ct-sqs-hero-header *,
+#ct-sqs-hero-header *::before,
+#ct-sqs-hero-header *::after {
   box-sizing: border-box;
 }
 
-#hm-sqs-hero-header .hm-candle-room-shade,
-.hm-sqs-hero-section .hm-candle-room-shade {
+/* Sutil banda superior de encuadernacion con filete doble */
+#ct-sqs-hero-header::before {
+  content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse 56% 72% at 50% 72%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 42%, rgba(4,2,1,0.22) 64%, rgba(2,1,1,0.56) 100%);
-  opacity: 0.66;
-}
-#hm-sqs-hero-header .hm-candle-room-glow,
-.hm-sqs-hero-section .hm-candle-room-glow {
-  position: absolute;
-  inset: -12% -8%;
-  z-index: 1;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  transform-origin: 50% 73%;
-  background: radial-gradient(ellipse 58% 72% at 50% 73%, rgba(255,224,142,0.46) 0%, rgba(244,184,78,0.26) 24%, rgba(204,132,38,0.12) 48%, rgba(120,68,16,0.04) 72%, rgba(0,0,0,0) 100%);
-  opacity: 0.62;
-}
-#hm-sqs-hero-header .hm-candle-room-bloom {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background: radial-gradient(ellipse 44% 58% at 50% 72%, rgba(255,232,164,0.30) 0%, rgba(245,192,92,0.12) 45%, rgba(0,0,0,0) 80%);
-  opacity: 0.16;
+  background: radial-gradient(ellipse 70% 90% at 50% 45%, rgba(255, 248, 240, 0.06) 0%, rgba(15, 2, 6, 0.28) 100%);
 }
 
-#hm-sqs-hero-header .hm-hero-inner {
+/* Frontispicio Impreso — coincide con max-width: 1080px de Cantata */
+#ct-sqs-hero-header .ct-frontispiece {
   position: relative;
   z-index: 2;
-  max-width: 820px;
+  max-width: 1080px;
   margin: 0 auto;
+  background: var(--ct-plate-bg);
+  border: 1px solid var(--ct-rule);
+  border-top: 3px solid var(--ct-ink);
+  border-radius: 2px;
+  padding: clamp(1.25rem, 2.8vw, 1.95rem) clamp(1.1rem, 3.2vw, 2.6rem) clamp(1rem, 2.2vw, 1.45rem);
+  box-shadow:
+    0 1px 3px rgba(20, 8, 11, 0.22),
+    0 14px 36px rgba(20, 8, 11, 0.28);
+}
+
+/* Banda superior de emblemas sobre pentagrama grabado muy sutil */
+#ct-sqs-hero-header .ct-emblem-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(0.75rem, 2.5vw, 2rem);
+  margin: 0 auto clamp(0.85rem, 2vw, 1.25rem);
+  padding: 2px 0;
+}
+
+/* Pentagrama editorial de 5 lineas grabadas detras de los emblemas */
+#ct-sqs-hero-header .ct-staff-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 29px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--ct-staff) 0px,
+    var(--ct-staff) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+  z-index: 0;
+}
+
+#ct-sqs-hero-header .ct-side-medallion {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-#hm-sqs-hero-header .hm-hero-ornament {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  width: min(260px, 72%);
-  margin-bottom: 0.55rem;
-  color: rgba(246, 229, 184, 0.92);
+  gap: 4px;
+  justify-self: center;
+  padding: 4px 12px;
+  background: var(--ct-plate-bg);
 }
-#hm-sqs-hero-header .hm-hero-rule {
-  flex: 1 1 auto;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(246,229,184,0) 0%, rgba(246,229,184,0.72) 50%, rgba(246,229,184,0) 100%);
-}
-#hm-sqs-hero-header .hm-hero-cross {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 auto;
+#ct-sqs-hero-header .ct-side-svg {
+  width: 56px;
+  height: 56px;
   display: block;
 }
-#hm-sqs-hero-header .hm-hero-title {
+#ct-sqs-hero-header .ct-side-caption {
+  font-family: 'Cinzel', 'EB Garamond', Georgia, serif;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ct-ink-soft);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+#ct-sqs-hero-header .ct-center-emblem {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  background: var(--ct-plate-bg);
+}
+#ct-sqs-hero-header .ct-mosaic-svg {
+  width: clamp(74px, 9.5vw, 94px);
+  height: clamp(74px, 9.5vw, 94px);
+  display: block;
+}
+
+/* Bloque de titulo enmarcado por filetes carmesi (Portada Himnario Luterano p. 4) */
+#ct-sqs-hero-header .ct-title-band {
+  border-top: 1px solid var(--ct-rubric);
+  border-bottom: 1px solid var(--ct-rubric);
+  padding: clamp(0.6rem, 1.5vw, 0.9rem) 0.5rem clamp(0.65rem, 1.6vw, 0.95rem);
+  margin: 0 auto;
+}
+
+#ct-sqs-hero-header .ct-hero-title {
   margin: 0;
   padding: 0;
-  font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
-  font-weight: 500;
-  font-size: clamp(2.25rem, 5.5vw, 3.85rem);
-  line-height: 1.06;
-  letter-spacing: 0.025em;
-  color: #fcf8ef;
-  text-shadow: 0 2px 16px rgba(0,0,0,0.65), 0 0 26px rgba(245,198,102,0.22);
+  font-family: 'Cinzel', 'EB Garamond', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: clamp(1.95rem, 4.6vw, 3.1rem);
+  line-height: 1.05;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  color: var(--ct-ink);
+  text-transform: uppercase;
 }
-#hm-sqs-hero-header .hm-hero-subtitle {
-  margin: 0.42rem 0 0;
+
+#ct-sqs-hero-header .ct-hero-subtitle {
+  margin: 0.32rem 0 0;
   padding: 0;
   font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(1.02rem, 2.2vw, 1.28rem);
-  line-height: 1.35;
-  color: rgba(252, 246, 232, 0.92);
-  text-shadow: 0 1px 8px rgba(0,0,0,0.58);
+  font-size: clamp(1.05rem, 2vw, 1.32rem);
+  line-height: 1.3;
+  color: var(--ct-rubric);
+  letter-spacing: 0.015em;
 }
-#hm-sqs-hero-header .hm-hero-icon-wrap {
-  position: relative;
-  margin-top: 0.85rem;
-  display: inline-flex;
+
+/* Colofon editorial inferior */
+#ct-sqs-hero-header .ct-colophon {
+  margin-top: clamp(0.65rem, 1.5vw, 0.9rem);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: 0.35rem 0.7rem;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: clamp(0.76rem, 1.3vw, 0.86rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ct-ink-soft);
+  line-height: 1.35;
 }
-#hm-sqs-hero-header .hm-icon-candle-halo {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 148px;
-  height: 148px;
-  border-radius: 50%;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(255,232,166,0.44) 0%, rgba(244,184,78,0.22) 38%, rgba(204,132,38,0.07) 68%, rgba(0,0,0,0) 100%);
-}
-#hm-sqs-hero-header .hm-hero-icon-svg {
-  position: relative;
-  z-index: 1;
-  width: 82px;
-  height: 82px;
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 3px 8px rgba(0,0,0,0.56)) drop-shadow(0 0 var(--hm-icon-glow, 14px) rgba(255,214,122,0.46));
+#ct-sqs-hero-header .ct-colophon-cross {
+  color: var(--ct-rubric);
+  font-size: 0.82em;
+  letter-spacing: 0;
+  user-select: none;
 }
 
-@keyframes hm-sqs-breathe {
-  0%, 100% { transform: translateY(0.8px) scale(0.985); }
-  50% { transform: translateY(-1.2px) scale(1.018); }
+/* Evita duplicar la cabecera interna cuando este encabezado ya preside la pagina */
+body:has(#ct-sqs-hero-header) #himnario-app[data-edition="hl"] .hl-masthead {
+  display: none !important;
 }
-@keyframes hm-sqs-note {
-  0% { transform: translate(0, 0.5px) scale(0.88); opacity: 0.35; }
-  45% { transform: translate(2.8px, -1.6px) scale(1.08); opacity: 1; }
-  100% { transform: translate(5.5px, -3.2px) scale(0.95); opacity: 0; }
-}
-#hm-sqs-hero-header .hm-anim-breathe { transform-box: fill-box; transform-origin: 50% 50%; animation: hm-sqs-breathe 4.2s ease-in-out infinite; }
-#hm-sqs-hero-header .hm-anim-note { transform-box: fill-box; transform-origin: 50% 50%; animation: hm-sqs-note 2.4s ease-out infinite; }
 
-#hm-sqs-hero-header .hm-advent-toggle {
-  position: absolute;
-  right: clamp(0.65rem, 2vw, 1.15rem);
-  bottom: 0.55rem;
-  z-index: 4;
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.36rem;
-  padding: 0.24rem 0.58rem;
-  border-radius: 999px;
-  border: 1px solid rgba(247, 229, 168, 0.24);
-  background: rgba(10, 7, 3, 0.24);
-  color: rgba(247, 229, 168, 0.86);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  cursor: pointer;
-  opacity: 0.72;
-}
-#hm-sqs-hero-header .hm-advent-toggle[hidden] { display: none; }
-#hm-sqs-hero-header .hm-advent-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #2563eb;
-  border: 1px solid rgba(255, 247, 218, 0.72);
-}
-#hm-sqs-hero-header .hm-advent-toggle.is-blue .hm-advent-dot { background: #842675; }
-
-@media (max-width: 767px) {
-  .hm-sqs-hero-section #hm-sqs-hero-header {
+@media (max-width: 680px) {
+  .ct-sqs-hero-section #ct-sqs-hero-header {
     padding-top: calc(var(--header-height, 64px) + 0.65rem);
-    padding-bottom: 1rem;
+    padding-bottom: 0.95rem;
   }
-  #hm-sqs-hero-header { padding: 1.35rem 0.9rem 1.05rem; }
-  #hm-sqs-hero-header .hm-hero-title { font-size: clamp(1.85rem, 7.5vw, 2.45rem); }
-  #hm-sqs-hero-header .hm-hero-subtitle { font-size: 0.96rem; }
-  #hm-sqs-hero-header .hm-hero-icon-svg { width: 64px; height: 64px; }
+  #ct-sqs-hero-header {
+    padding: 0.95rem 10px 1rem;
+  }
+  #ct-sqs-hero-header .ct-frontispiece {
+    padding: 1rem 0.9rem 0.85rem;
+  }
+  #ct-sqs-hero-header .ct-side-medallion {
+    padding: 2px 6px;
+  }
+  #ct-sqs-hero-header .ct-side-svg {
+    width: 42px;
+    height: 42px;
+  }
+  #ct-sqs-hero-header .ct-side-caption {
+    font-size: 0.56rem;
+    letter-spacing: 0.11em;
+  }
+  #ct-sqs-hero-header .ct-center-emblem {
+    padding: 0 10px;
+  }
+  #ct-sqs-hero-header .ct-mosaic-svg {
+    width: 68px;
+    height: 68px;
+  }
+  #ct-sqs-hero-header .ct-hero-title {
+    font-size: clamp(1.65rem, 7vw, 2.25rem);
+    letter-spacing: 0.13em;
+    text-indent: 0.13em;
+  }
+  #ct-sqs-hero-header .ct-colophon {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    gap: 0.25rem 0.45rem;
+  }
+}
+
+@media (max-width: 420px) {
+  #ct-sqs-hero-header .ct-side-medallion {
+    display: none;
+  }
+  #ct-sqs-hero-header .ct-emblem-row {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
 
-<header id="hm-sqs-hero-header" data-single-block="1" role="banner" aria-label="Cantata">
-  <div id="hm-candle-room-shade" class="hm-candle-room-shade" aria-hidden="true"></div>
-  <div id="hm-candle-room-glow" class="hm-candle-room-glow" aria-hidden="true"></div>
-  <div id="hm-candle-room-bloom" class="hm-candle-room-bloom" aria-hidden="true"></div>
+<header id="ct-sqs-hero-header" data-single-block="1" role="banner" aria-label="Cantata — Himnario Luterano">
+  <div class="ct-frontispiece">
 
-  <div class="hm-hero-inner">
-    <div class="hm-hero-ornament" aria-hidden="true">
-      <span class="hm-hero-rule"></span>
-      <svg class="hm-hero-cross" viewBox="0 0 24 24" focusable="false">
-        <path fill="currentColor" d="M10.75 2h2.5v7.75H21v2.5h-7.75V22h-2.5v-9.75H3v-2.5h7.75V2z"/>
-      </svg>
-      <span class="hm-hero-rule"></span>
+    <div class="ct-emblem-row" aria-hidden="true">
+      <div class="ct-staff-bg"></div>
+
+      <!-- Medallon Izquierdo: Arte de la seccion HIMNOS (Cruz + Himnario abierto y lira) -->
+      <div class="ct-side-medallion">
+        <svg class="ct-side-svg" viewBox="0 0 80 80" focusable="false">
+          <path d="M30 8 H50 V30 H72 V50 H50 V72 H30 V50 H8 V30 H30 Z" fill="none" stroke="var(--ct-slate)" stroke-width="1.8" stroke-linejoin="miter"/>
+          <!-- Lira / arpa de alabanza surgiendo sobre el himnario abierto -->
+          <path d="M32 37 C28 29, 29 20, 34 15 C36 13, 38 14.5, 36.8 17.5 C34.5 23, 34.8 31, 36.2 37" fill="none" stroke="var(--ct-rubric)" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M48 37 C52 29, 51 20, 46 15 C44 13, 42 14.5, 43.2 17.5 C45.5 23, 45.2 31, 43.8 37" fill="none" stroke="var(--ct-rubric)" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M33.5 19.5 Q40 22.5 46.5 19.5" fill="none" stroke="var(--ct-rubric)" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="37" y1="21" x2="37" y2="37" stroke="var(--ct-rubric)" stroke-width="1.15"/>
+          <line x1="40" y1="21.5" x2="40" y2="38" stroke="var(--ct-rubric)" stroke-width="1.15"/>
+          <line x1="43" y1="21" x2="43" y2="37" stroke="var(--ct-rubric)" stroke-width="1.15"/>
+          <!-- Himnario abierto en carmesi estilo xilografia -->
+          <path d="M16 54 C22 48, 32 48, 40 53 C48 48, 58 48, 64 54 L59 38 C53 34, 45 35, 40 40 C35 35, 27 34, 21 38 Z" fill="var(--ct-plate-bg)" stroke="var(--ct-rubric)" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M40 40 V53" stroke="var(--ct-rubric)" stroke-width="1.8"/>
+          <path d="M16 54 C24 57, 33 56.5, 40 53 C47 56.5, 56 57, 64 54" fill="none" stroke="var(--ct-rubric)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="ct-side-caption">Himnos &middot; 670</span>
+      </div>
+
+      <!-- Emblema Central: Cruz Mosaico Oficial de Portada del Himnario Luterano (2022) -->
+      <div class="ct-center-emblem">
+        <svg class="ct-mosaic-svg" viewBox="0 0 120 120" focusable="false">
+          <!-- 4 cuadros cardinales exteriores -->
+          <rect x="52" y="4" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
+          <rect x="52" y="100" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
+          <rect x="4" y="52" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
+          <rect x="100" y="52" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
+          <!-- 4 cuadros angulares interiores -->
+          <rect x="27" y="27" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
+          <rect x="77" y="27" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
+          <rect x="27" y="77" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
+          <rect x="77" y="77" width="16" height="16" fill="none" stroke="var(--ct-slate-soft)" stroke-width="1.5"/>
+          <!-- Cruz central contorneada en carmesi rubrica con cruz interior plateada -->
+          <path d="M49 26 H71 V49 H94 V71 H71 V94 H49 V71 H26 V49 H49 Z" fill="var(--ct-plate-bg)" stroke="var(--ct-rubric)" stroke-width="2.5" stroke-linejoin="miter"/>
+          <path d="M54.2 31.2 H65.8 V54.2 H88.8 V65.8 H65.8 V88.8 H54.2 V65.8 H31.2 V54.2 H54.2 Z" fill="var(--ct-silver-fill)"/>
+        </svg>
+      </div>
+
+      <!-- Medallon Derecho: Arte de la seccion LOS SALMOS (Cruz + Arpa del Salterio) -->
+      <div class="ct-side-medallion">
+        <svg class="ct-side-svg" viewBox="0 0 80 80" focusable="false">
+          <path d="M30 8 H50 V30 H72 V50 H50 V72 H30 V50 H8 V30 H30 Z" fill="none" stroke="var(--ct-slate)" stroke-width="1.8" stroke-linejoin="miter"/>
+          <!-- Arpa de David estilo xilografia carmesi (Salterio HL p. 1) -->
+          <path d="M27 56 C18 45, 20 27, 29 19 C31.5 16.5, 34.5 17.5, 33 21 C27.5 31, 27 45, 35 55 C41 61, 49 62, 54 58 C57 55.5, 56.5 47, 53 38 C50.5 31.5, 51 24.5, 55.5 21.5 C57.5 20.2, 55.2 18.2, 52.5 20 C46.5 24, 38 25.5, 31.5 21.5" fill="var(--ct-plate-bg)" stroke="var(--ct-rubric)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 56 C33 63, 45 64.5, 54 58" fill="none" stroke="var(--ct-rubric)" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Cuerdas del salterio -->
+          <line x1="33.5" y1="23" x2="34.5" y2="54.5" stroke="var(--ct-rubric)" stroke-width="1.2"/>
+          <line x1="38" y1="24" x2="39.5" y2="58.5" stroke="var(--ct-rubric)" stroke-width="1.2"/>
+          <line x1="42.5" y1="24.2" x2="44.5" y2="59.5" stroke="var(--ct-rubric)" stroke-width="1.2"/>
+          <line x1="47" y1="23.5" x2="49.5" y2="59" stroke="var(--ct-rubric)" stroke-width="1.2"/>
+          <line x1="51.2" y1="22" x2="53.8" y2="56.5" stroke="var(--ct-rubric)" stroke-width="1.2"/>
+        </svg>
+        <span class="ct-side-caption">Salterio &middot; 150</span>
+      </div>
     </div>
 
-    <h1 class="hm-hero-title">Cantata</h1>
-    <p class="hm-hero-subtitle">Aprender los Tesoros de la M&uacute;sica Luterana &middot; 670 Himnos y Salterio</p>
-
-    <div class="hm-hero-icon-wrap" aria-hidden="true">
-      <span id="hm-icon-candle-halo" class="hm-icon-candle-halo"></span>
-      <svg class="hm-hero-icon-svg" viewBox="0 0 64 64" focusable="false">
-        <g class="hm-anim-breathe">
-          <path d="M17.5 52 C14 39, 14 23, 21.5 13 C25.5 7.5, 34 7.5, 37 12.5 C39.5 16.5, 43.5 18.5, 48.5 18.5 L45 52 Z" fill="none"/>
-          <path d="M15.5 52.5 C12.5 39, 13.5 22.5, 21 12.5 C24.5 8, 30.5 7.5, 34.2 11 C38.5 15, 43.5 16.5, 49.5 15.5 L48.5 19.2 C43 20.2, 37.5 18.5, 33.2 14.8 C30.5 12.2, 26 12.8, 23.5 16.2 C17.5 24.5, 17 38.5, 19.8 52 Z" fill="#ebd07f" stroke="#a67f28" stroke-width="0.9" stroke-linejoin="round"/>
-          <path d="M44.5 17.5 L41.5 52 H45.2 L48.5 17.5 Z" fill="#f7e5a8" stroke="#a67f28" stroke-width="0.8" stroke-linejoin="round"/>
-          <rect x="13" y="51.5" width="35.5" height="4.2" rx="1.6" fill="#d6b252" stroke="#a67f28" stroke-width="0.85"/>
-          <line x1="23.5" y1="16.5" x2="23.5" y2="51.5" stroke="#f7e5a8" stroke-width="0.95"/>
-          <line x1="27.8" y1="14.5" x2="27.8" y2="51.5" stroke="#f7e5a8" stroke-width="0.95"/>
-          <line x1="32.1" y1="15.2" x2="32.1" y2="51.5" stroke="#f7e5a8" stroke-width="0.95"/>
-          <line x1="36.4" y1="17.8" x2="36.4" y2="51.5" stroke="#f7e5a8" stroke-width="0.95"/>
-          <line x1="40.7" y1="18.8" x2="40.7" y2="51.5" stroke="#f7e5a8" stroke-width="0.95"/>
-        </g>
-        <g class="hm-anim-note">
-          <circle cx="49" cy="12" r="1.5" fill="#f7e5a8"/>
-          <path d="M50.3 12 V7 L53.2 8.2" fill="none" stroke="#f7e5a8" stroke-width="1.2" stroke-linecap="round"/>
-        </g>
-      </svg>
+    <div class="ct-title-band">
+      <h1 class="ct-hero-title">Cantata</h1>
+      <p class="ct-hero-subtitle">Aprender los Tesoros de la M&uacute;sica Luterana</p>
     </div>
+
+    <div class="ct-colophon">
+      <span>Himnario Luterano</span>
+      <span class="ct-colophon-cross" aria-hidden="true">&#10016;</span>
+      <span>Cantoral, Salterio y Estudio</span>
+      <span class="ct-colophon-cross" aria-hidden="true">&#10016;</span>
+      <span>Misi&oacute;n Luterana de Puerto Rico</span>
+    </div>
+
   </div>
-
-  <button id="hm-advent-toggle" class="hm-advent-toggle" type="button" hidden aria-pressed="false" title="Cambiar color de Adviento">
-    <span class="hm-advent-dot" aria-hidden="true"></span>
-    <span class="hm-advent-lbl">Adviento azul</span>
-  </button>
 </header>
 
 <script>
 (function () {
   'use strict';
-
-  var DAY_MS = 86400000;
-  var SOURCE_ID = 'himnario-header';
-  var ADVENT_PREF_KEY = 'lsb_advent_color_v1';
-
-  var HERO_PALETTES = {
-    purple: { base: '#6f1f62', gradTop: '#842675', gradBottom: '#3e0e37', motif: '#ffffff' },
-    blue:   { base: '#19458c', gradTop: '#2258ad', gradBottom: '#0d254f', motif: '#ffffff' },
-    rose:   { base: '#b3346c', gradTop: '#ca3f7c', gradBottom: '#69193c', motif: '#ffffff' },
-    white:  { base: '#946716', gradTop: '#ad7a1c', gradBottom: '#573a08', motif: '#fff0c2' },
-    green:  { base: '#286e33', gradTop: '#338540', gradBottom: '#143d1a', motif: '#ffffff' },
-    red:    { base: '#b3161c', gradTop: '#cc1c23', gradBottom: '#63090c', motif: '#ffffff' },
-    scarlet:{ base: '#9c1426', gradTop: '#b5192e', gradBottom: '#540812', motif: '#ffffff' },
-    black:  { base: '#25211d', gradTop: '#312c26', gradBottom: '#110f0d', motif: '#e6d2a4' }
-  };
-
-  function computeEaster(year) {
-    var a = year % 19, b = Math.floor(year / 100), c = year % 100;
-    var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
-    var g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-    var i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
-    var m = Math.floor((a + 11 * h + 22 * l) / 451);
-    var month = Math.floor((h + l - 7 * m + 114) / 31);
-    var day = ((h + l - 7 * m + 114) % 31) + 1;
-    return new Date(year, month - 1, day);
-  }
-  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
-  function diffDays(a, b) {
-    return Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / DAY_MS);
-  }
-  function getAdvent1(year) {
-    var xmas = new Date(year, 11, 25), dow = xmas.getDay();
-    return addDays(dow === 0 ? addDays(xmas, -7) : addDays(xmas, -dow), -21);
-  }
-  function getAdventColor() {
-    try {
-      var sp = new URLSearchParams(window.location.search || '');
-      if (sp.get('advent') === 'blue' || sp.get('advent') === 'purple') return sp.get('advent');
-    } catch (_) {}
-    if (window.__lsbAdventColor === 'blue' || window.__lsbAdventColor === 'purple') return window.__lsbAdventColor;
-    try {
-      var v = localStorage.getItem(ADVENT_PREF_KEY);
-      if (v === 'blue' || v === 'purple') return v;
-    } catch (_) {}
-    return 'purple';
-  }
-  function resolveColor(dateObj, advColor) {
-    var y = dateObj.getFullYear(), m = dateObj.getMonth() + 1, d = dateObj.getDate();
-    var easter = computeEaster(y), dEaster = diffDays(dateObj, easter), adv1 = getAdvent1(y);
-    if ((m === 12 && d >= 24) || (m === 1 && d <= 6)) return { colorKey: 'white', isAdvent: false };
-    if (dateObj >= adv1 && (m === 11 || (m === 12 && d <= 23))) {
-      return { colorKey: diffDays(dateObj, adv1) === 14 ? 'rose' : (advColor === 'blue' ? 'blue' : 'purple'), isAdvent: true };
-    }
-    if (dEaster === -46 || (dEaster >= -2 && dEaster <= -1)) return { colorKey: 'black', isAdvent: false };
-    if (dEaster >= -45 && dEaster <= -8) return { colorKey: 'purple', isAdvent: false };
-    if (dEaster >= -7 && dEaster <= -4) return { colorKey: 'scarlet', isAdvent: false };
-    if (dEaster === -3 || (dEaster >= 0 && dEaster <= 48) || dEaster === 56) return { colorKey: 'white', isAdvent: false };
-    if (dEaster >= 49 && dEaster <= 55) return { colorKey: 'red', isAdvent: false };
-    if (m === 10 && d === 31) return { colorKey: 'red', isAdvent: false };
-    return { colorKey: 'green', isAdvent: false };
-  }
-
-  function buildDamaskTileUri(motifHex) {
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">' +
-      '<path d="M32 2 C41 12 46 21 62 32 C46 43 41 52 32 62 C23 52 18 43 2 32 C18 21 23 12 32 2 Z" fill="' + motifHex + '" fill-opacity="0.11" stroke="' + motifHex + '" stroke-opacity="0.25" stroke-width="1.05"/>' +
-      '<path d="M30.4 20 H33.6 V29.4 H43 V34.6 H33.6 V44 H30.4 V34.6 H21 V29.4 H30.4 Z" fill="' + motifHex + '" fill-opacity="0.16"/>' +
-      '</svg>';
-    return 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
-  }
-
-  function applyBackground(el, pal) {
-    if (!el || !el.style) return;
-    var shade = 'radial-gradient(ellipse 64% 80% at 50% 72%, rgba(8,5,2,0) 0%, rgba(8,5,2,0.14) 50%, rgba(3,2,1,0.64) 100%)';
-    var grad = 'linear-gradient(165deg, ' + pal.gradTop + ' 0%, ' + pal.base + ' 52%, ' + pal.gradBottom + ' 100%)';
-    el.style.backgroundColor = pal.base;
-    el.style.backgroundImage = shade + ', ' + buildDamaskTileUri(pal.motif) + ', ' + grad;
-    el.style.backgroundRepeat = 'no-repeat, repeat, no-repeat';
-    el.style.backgroundSize = '100% 100%, 64px 64px, 100% 100%';
-  }
-
-  function render() {
-    var hero = document.getElementById('hm-sqs-hero-header');
+  function initCantataHeader() {
+    var hero = document.getElementById('ct-sqs-hero-header');
     if (!hero) return;
-    var advColor = getAdventColor();
-    var info = resolveColor(new Date(), advColor);
-    var pal = HERO_PALETTES[info.colorKey] || HERO_PALETTES.green;
-    applyBackground(hero, pal);
 
     var parentSection = hero.closest ? hero.closest('section.page-section, .page-section') : null;
     if (parentSection && hero.getAttribute('data-single-block') !== '1' && !parentSection.querySelector('#himnario-app')) {
-      parentSection.classList.add('hm-sqs-hero-section');
-      applyBackground(parentSection, pal);
-      parentSection.style.borderBottom = '1px solid rgba(232, 206, 146, 0.42)';
+      parentSection.classList.add('ct-sqs-hero-section');
+      parentSection.style.borderBottom = '3px solid #231f20';
     }
 
-    var btn = document.getElementById('hm-advent-toggle');
-    if (btn) {
-      btn.hidden = !info.isAdvent;
-      btn.classList.toggle('is-blue', advColor === 'blue');
-      var lbl = btn.querySelector('.hm-advent-lbl');
-      if (lbl) lbl.textContent = advColor === 'blue' ? 'Adviento morado' : 'Adviento azul';
-    }
-  }
-
-  var btn = document.getElementById('hm-advent-toggle');
-  if (btn) {
-    btn.addEventListener('click', function () {
-      var next = getAdventColor() === 'blue' ? 'purple' : 'blue';
-      try { localStorage.setItem(ADVENT_PREF_KEY, next); } catch (_) {}
-      window.__lsbAdventColor = next;
+    /* Sincroniza tema Claro / Sepia / Oscuro si el usuario cambia el tema en Cantata */
+    var app = document.getElementById('himnario-app');
+    if (app && typeof MutationObserver !== 'undefined' && !hero.getAttribute('data-theme-obs')) {
+      hero.setAttribute('data-theme-obs', '1');
+      var syncTheme = function () {
+        var t = app.getAttribute('data-theme') || 'light';
+        hero.setAttribute('data-theme', t);
+      };
+      syncTheme();
       try {
-        window.dispatchEvent(new CustomEvent('lsb:advent-color-change', { bubbles: true, detail: { adventColor: next, source: SOURCE_ID } }));
+        new MutationObserver(syncTheme).observe(app, { attributes: true, attributeFilter: ['data-theme'] });
       } catch (_) {}
-      render();
-    });
+    }
   }
 
-  render();
-  document.addEventListener('DOMContentLoaded', render);
-  window.addEventListener('mercury:load', render);
-  window.addEventListener('lsb:advent-color-change', function (ev) {
-    if (ev && ev.detail && ev.detail.source !== SOURCE_ID) render();
-  });
+  initCantataHeader();
+  document.addEventListener('DOMContentLoaded', initCantataHeader);
+  window.addEventListener('mercury:load', initCantataHeader);
 })();
 </script>
   <main class="cantata-page-wrap">
     <div id="himnario-app" data-edition="hl" data-base-url="."></div>
   </main>
-  <script src="cantata.js?v=53a9e517" defer></script>
+  <script src="cantata.js?v=0366323f" defer></script>
   <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
 </body>
 </html>

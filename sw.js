@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cantata-hl-53a9e517';
+const CACHE_NAME = 'cantata-hl-0366323f';
 const SHELL_URLS = [
   './',
   './index.html',
