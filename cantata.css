@@ -745,7 +745,12 @@
   color: var(--hm-ink);
   cursor: pointer;
 }
-#himnario-app .hm-bible-inline-
+#himnario-app .hm-bible-inline-body {
+  font-family: var(--hm-font-book);
+  font-size: calc(17px * var(--hm-font-scale));
+  line-height: 1.55;
+  color: var(--hm-ink);
+}
 #himnario-app .hm-bible-inline-body p {
   margin: 0 0 8px;
 }
@@ -1076,8 +1081,13 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-user-drag: none;
   touch-action: manipulation;
   transition: transform 0.22s ease, opacity 0.2s ease;
+}
+#himnario-app .hm-dock * {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
 }
 #himnario-app[data-theme="dark"] .hm-dock {
   background: linear-gradient(180deg, #272019 0%, #1e1812 100%);
@@ -1091,7 +1101,9 @@
   opacity: 1;
   pointer-events: auto;
 }
-#himnario-app .hm-dock.is-minimized .hm-dock-
+#himnario-app .hm-dock.is-minimized .hm-dock-body {
+  display: none;
+}
 #himnario-app .hm-dock::before {
   content: '';
   position: absolute;
@@ -1493,6 +1505,11 @@
   background: transparent;
   cursor: pointer;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1875,8 +1892,13 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
-#salterio-app .od-psalm-
-#salterio-app .od-psalm-card:not(.is-open) .od-psalm-
+#salterio-app .od-psalm-body {
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--od-border);
+}
+#salterio-app .od-psalm-card:not(.is-open) .od-psalm-body {
+  display: none;
+}
 #salterio-app .od-psalm-header {
   display: flex;
   flex-direction: column;
@@ -2956,7 +2978,11 @@
   align-items: center;
   gap: 8px;
 }
-#salterio-app .od-reading-
+#salterio-app .od-reading-body {
+  font-size: calc(18px * var(--od-font-scale));
+  line-height: 1.54;
+  color: var(--od-ink);
+}
 #salterio-app .od-reading-body p {
   font-size: inherit;
   line-height: inherit;
@@ -3067,7 +3093,9 @@
   #salterio-app .od-psalm-body,
   #salterio-app .od-hymn-body,
   #salterio-app .od-opt-read-body,
-  #salterio-app .od-reading-card.is-open .od-reading-
+  #salterio-app .od-reading-card.is-open .od-reading-body {
+    padding: 12px 13px 16px;
+  }
   #salterio-app .od-psalm-select,
   #salterio-app .od-tone-select {
     flex: 1 1 100%;
@@ -3518,7 +3546,13 @@
   font-size: 11px;
   opacity: 0.9;
 }
-#salterio-app .sl-trigger-
+#salterio-app .sl-trigger-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
 #salterio-app .sl-trigger-title-row {
   display: flex;
   align-items: center;
@@ -3587,6 +3621,7 @@
   position: absolute;
   inset: 0;
   background: rgba(20, 14, 9, 0.56);
+  -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
 #salterio-app .sl-picker-sheet {
@@ -3777,7 +3812,12 @@
   opacity: 0.72;
   font-weight: 500;
 }
-#salterio-app .sl-picker-
+#salterio-app .sl-picker-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 2px 6px;
+}
 #salterio-app .sl-psalm-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
@@ -3908,7 +3948,13 @@
 #salterio-app .sl-row-num small {
   font-size: 10.5px;
 }
-#salterio-app .sl-row-
+#salterio-app .sl-row-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 #salterio-app .sl-row-top {
   display: flex;
   flex-wrap: wrap;
@@ -5819,7 +5865,10 @@
     font-family: 'EB Garamond', Georgia, serif !important;
     font-size: 13px !important;
   }
-  #himnario-app[data-edition="hl"] .hm-bible-inline-
+  #himnario-app[data-edition="hl"] .hm-bible-inline-body {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    color: var(--hl-ink) !important;
+  }
 
   #himnario-app[data-edition="hl"] #salterio-app .od-chant-phrase-bar {
     background: transparent !important;
@@ -6028,7 +6077,9 @@
     }
 
     /* Mobile Hymn Dock: Score + Hold Bar + Controls FIRST; Stanzas/Status/Estudio/Minimize at BOTTOM */
-    #himnario-app[data-edition="hl"] #hmDock .hm-dock-
+    #himnario-app[data-edition="hl"] #hmDock .hm-dock-body {
+      order: 1 !important;
+    }
     #himnario-app[data-edition="hl"] #hmDock .hm-dock-top {
       order: 2 !important;
       border-bottom: none !important;
@@ -6159,7 +6210,9 @@
       order: 0 !important;
       margin: 0 0 4px !important;
     }
-    #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock-
+    #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock-body {
+      order: 1 !important;
+    }
     #himnario-app[data-edition="hl"] #salterio-app .od-chant-dock-top {
       order: 2 !important;
       border-bottom: none !important;
