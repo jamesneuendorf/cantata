@@ -2143,7 +2143,7 @@ var contour = Math.max(-4, Math.min(4, n.midi - prevMidi)) * 0.45;
 var aftertouchBoost = (liveAftertouch - 0.38) * 3.2;
 var velDelta = n.humanVelDelta || 0;
 var sopMidiVel = Math.max(87, Math.min(104, Math.round(94.5 + metric + phraseShape + contour + aftertouchBoost + velDelta)));
-var offsetMs = timbreMode === 'organ' ? (n.humanSharedMs || 0) : (n.humanTotalMs || 0);
+var offsetMs = engineSettings.timbre === 'organ' ? (n.humanSharedMs || 0) : (n.humanTotalMs || 0);
 return {
 velocity: midiVelToNorm(sopMidiVel),
 midiVel: sopMidiVel,
@@ -2187,7 +2187,7 @@ var durSec = Math.max(0.18, vPulses * secPerPulse * durMult * vDurFactor);
 if (durSec > maxDurSec) maxDurSec = durSec;
 var vel = computeChoraleVoiceVelocity(v.voice, ev, v);
 var hand = v.voice === 'soprano' ? 'rh' : 'lh';
-var offsetMs = (v.humanSharedMs || 0) + (timbreMode === 'organ' ? 0 : (v.humanRollMs || 0));
+var offsetMs = (v.humanSharedMs || 0) + (engineSettings.timbre === 'organ' ? 0 : (v.humanRollMs || 0));
 var vStart = Math.max(now + 0.002, eventStart + offsetMs / 1000);
 schedulePianoVoice(v.midi, vStart, durSec, vel, {
 hand: hand, voice: v.voice, pedaled: pedaled, ignoreMix: Boolean(o.ignoreMix)
