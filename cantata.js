@@ -1789,6 +1789,9 @@ var lyrPtr = 0;
 var notes = [];
 var rawHarmonies = [];
 var openTieRec = null;
+var satbNotesRaw = [];
+var hasComposedSATB = false;
+var openSatbTies = {};
 measures.forEach(function (m, mIdx) {
 var mOrigFifths = (m.fifths !== undefined) ? m.fifths : curOrigFifths;
 var mFifths = tSemi ? transposeFifths(mOrigFifths, tSemi) : mOrigFifths;
@@ -1811,6 +1814,27 @@ var origBarAlter = Object.assign({}, origKmap);
 var transBarAlter = Object.assign({}, transKmap);
 var barPulseCursor = 0;
 var isPickupBar = Boolean(m.implicit && mIdx === 0);
+var mStartPulse = cursorPulses;
+if (Array.isArray(m.satb)) {
+hasComposedSATB = true;
+m.satb.forEach(function (sv) {
+var vName = sv[0] === 0 ? 'bass' : (sv[0] === 1 ? 'tenor' : 'alto');
+var sPulse = mStartPulse + sv[1] * mPulseScale;
+var dPulses = sv[2] * mPulseScale;
+var midi = sv[3] + tSemi;
+var tieMask = sv[4] || 0;
+var isTieStart = Boolean(tieMask & 1);
+var isTieStop = Boolean(tieMask & 2);
+if (isTieStop && openSatbTies[vName] && openSatbTies[vName].midi === midi) {
+openSatbTies[vName].durPulses += dPulses;
+if (!isTieStart) openSatbTies[vName] = null;
+} else {
+var recS = { voice: vName, seqPulse: sPulse, durPulses: dPulses, midi: midi };
+satbNotesRaw.push(recS);
+openSatbTies[vName] = isTieStart ? recS : null;
+}
+});
+}
 xml += '<measure number="' + (mIdx + 1) + '"' + (m.implicit ? ' implicit="yes"' : '') + '>';
 if (mIdx === 0) {
 xml += '<attributes><divisions>12</divisions><key><fifths>' + mFifths + '</fifths></key>';
@@ -1959,7 +1983,63 @@ n.sylTokenIdx = currentOwner;
 });
 var harmonies = solvePhraseSATB(rawHarmonies, notes, cursorPulses, prevPhraseSATB);
 var lastSATB = harmonies.length ? harmonies[harmonies.length - 1].cand : prevPhraseSATB;
-var accompEvents = buildPhraseAccompaniment(harmonies, notes, hymnDef);
+var accompEvents;
+if (hasComposedSATB && satbNotesRaw.length) {
+var satbGroups = new Map();
+satbNotesRaw.forEach(function (sn) {
+var gKey = Math.round(sn.seqPulse * 1000);
+var g = satbGroups.get(gKey);
+if (!g) {
+g = { seqPulse: sn.seqPulse, voices: [] };
+satbGroups.set(gKey, g);
+}
+g.voices.push({ voice: sn.voice, midi: sn.midi, durPulses: sn.durPulses });
+});
+var sortedGroups = Array.from(satbGroups.values()).sort(function (a, b) { return a.seqPulse - b.seqPulse; });
+var voiceOrder = { bass: 0, tenor: 1, alto: 2 };
+var nextHIdx = 0;
+accompEvents = sortedGroups.map(function (g, gIdx) {
+g.voices.sort(function (a, b) { return (voiceOrder[a.voice] || 0) - (voiceOrder[b.voice] || 0); });
+var isChordChange = false;
+var hIdx = Math.max(0, nextHIdx - 1);
+while (nextHIdx < harmonies.length && harmonies[nextHIdx].seqPulse <= g.seqPulse + 0.04) {
+hIdx = harmonies[nextHIdx].harmIdx;
+isChordChange = true;
+nextHIdx++;
+}
+var maxDur = 0.25;
+g.voices.forEach(function (v) { if (v.durPulses > maxDur) maxDur = v.durPulses; });
+return {
+harmIdx: hIdx,
+seqPulse: g.seqPulse,
+durPulses: maxDur,
+voices: g.voices,
+notes: g.voices.map(function (v) { return v.midi; }),
+isChordChange: isChordChange,
+isFinalHarm: gIdx === sortedGroups.length - 1,
+kind: 'satb'
+};
+});
+harmonies.forEach(function (h) {
+var sounding = {};
+satbNotesRaw.forEach(function (sn) {
+if (sn.seqPulse <= h.seqPulse + 0.04 && (sn.seqPulse + sn.durPulses) > h.seqPulse + 0.01) {
+sounding[sn.voice] = sn.midi;
+}
+});
+if (Number.isFinite(sounding.bass)) h.bassMidi = sounding.bass;
+if (Number.isFinite(sounding.tenor)) h.tenorMidi = sounding.tenor;
+if (Number.isFinite(sounding.alto)) h.altoMidi = sounding.alto;
+var vList = [];
+if (Number.isFinite(h.bassMidi)) vList.push(h.bassMidi);
+if (Number.isFinite(h.tenorMidi)) vList.push(h.tenorMidi);
+if (Number.isFinite(h.altoMidi)) vList.push(h.altoMidi);
+if (Number.isFinite(h.sopranoMidi)) vList.push(h.sopranoMidi);
+if (vList.length) h.voices = vList;
+});
+} else {
+accompEvents = buildPhraseAccompaniment(harmonies, notes, hymnDef);
+}
 applyPhraseHumanization(notes, accompEvents, hymnDef, hymnKey, phraseIdx, stanzaIdx);
 var minMidi = 127, maxMidi = 0;
 notes.forEach(function (n) {
