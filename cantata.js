@@ -3443,6 +3443,13 @@ catalogLimit: 48,
 favorites: Array.isArray(saved.favorites) ? saved.favorites.map(String) : [],
 recents: Array.isArray(saved.recents) ? saved.recents.map(String) : [],
 playlist: Array.isArray(saved.playlist) ? saved.playlist.map(String) : [],
+playlistMode: saved.playlistMode === 'step' ? 'step' : 'continuous',
+plActive: false,
+plIdx: -1,
+plAwaitNext: false,
+plTimer: null,
+plToken: 0,
+followMuted: false,
 bpmByHymn: saved.bpmByHymn || {},
 transposeByHymn: saved.transposeByHymn || {},
 vocalRange: saved.vocalRange || null,
@@ -3516,6 +3523,7 @@ savePrefs({
 favorites: appState.favorites,
 recents: appState.recents,
 playlist: appState.playlist,
+playlistMode: appState.playlistMode,
 bpmByHymn: appState.bpmByHymn,
 transposeByHymn: appState.transposeByHymn,
 vocalRange: appState.vocalRange,
@@ -3581,6 +3589,7 @@ root.innerHTML =
 '</div>' +
 '<div class="hm-dock-top-right">' +
 '<div class="hm-verse-bar" id="hmVerseChips"></div>' +
+'<button type="button" class="hm-action-chip" id="hmBtnNextHymn" title="Ir al siguiente himno de la lista" hidden>Siguiente himno \u203a</button>' +
 '<button type="button" class="hm-action-chip" id="hmBtnStudio" title="Afinaci\u00f3n, transposici\u00f3n, \u00f3rgano y pr\u00e1ctica vocal">Estudio y Voz</button>' +
 '<button type="button" class="hm-action-chip" id="hmBtnMinimize" title="Minimizar o mostrar reproductor">\u25be</button>' +
 '</div>' +
@@ -3691,6 +3700,7 @@ dockLabel: document.getElementById('hmDockLabel'),
 phrasePill: document.getElementById('hmPhrasePill'),
 samplePill: document.getElementById('hmSamplePill'),
 verseChips: document.getElementById('hmVerseChips'),
+btnNextHymn: document.getElementById('hmBtnNextHymn'),
 btnStudio: document.getElementById('hmBtnStudio'),
 btnMinimize: document.getElementById('hmBtnMinimize'),
 scoreSlot: document.getElementById('hmScoreSlot'),
@@ -3758,8 +3768,8 @@ function syncEngineAudioSettings() {
 if (!audio) return;
 audio.setEngineSettings({
 timbre: appState.timbre,
-melodyLevel: appState.melodyLevel,
-accompLevel: appState.accompLevel,
+melodyLevel: appState.followMuted ? 0 : appState.melodyLevel,
+accompLevel: appState.followMuted ? 0 : appState.accompLevel,
 melodyFade: appState.melodyFade,
 stanzaIdx: appState.stanzaIdx,
 echoMute: appState.echoPhase === 'sing'
@@ -4181,6 +4191,7 @@ try {
 var u = new URL(window.location.href);
 if (appState.playlist.length) u.searchParams.set('lista', appState.playlist.join(','));
 if (appState.playlist.length) u.searchParams.set('himno', appState.playlist[0]);
+if (typeof syncState !== 'undefined' && syncState && syncState.role === 'host' && syncState.code) u.searchParams.set('sync', syncState.code);
 return u.toString();
 } catch (_) {
 return window.location.href;
@@ -4773,13 +4784,841 @@ var cbEl = document.getElementById(pendingCardBible.slotId);
 if (cbEl) loadBibleIntoSlot(cbEl, pendingCardBible.refObj);
 }
 }
+/* ===================================================================
+   LIST PLAYER ("Mi Lista") + PHONE SYNC
+   Modes: 'continuous' = auto-advance to the next hymn;
+          'step'       = play one hymn, then wait for the user.
+   Sync: the host broadcasts position over a PeerJS (WebRTC) data
+   channel keyed by a short spoken code; followers adopt the same
+   playlist and track silently (followMuted: piano gain = 0).
+   =================================================================== */
+var SYNC_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+var PEERJS_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+var QRGEN_URL = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+function normalizeSyncCode(raw) {
+var c = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+c = c.replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
+return c.slice(0, 6);
+}
+function formatSyncCode(code) {
+var c = normalizeSyncCode(code);
+return c.length > 3 ? c.slice(0, 3) + '-' + c.slice(3) : c;
+}
+function generateSyncCode() {
+var s = '';
+for (var i = 0; i < 6; i++) s += SYNC_ALPHABET.charAt(Math.floor(Math.random() * SYNC_ALPHABET.length));
+return s;
+}
+function syncPeerId(code) {
+return 'cantata-hl1-' + normalizeSyncCode(code).toLowerCase();
+}
+var syncState = {
+role: null,
+code: '',
+peer: null,
+conns: [],
+conn: null,
+seq: 0,
+lastSentAt: 0,
+status: '',
+statusType: '',
+reconnects: 0,
+hostEnded: false
+};
+var _syncHeartbeatStarted = false;
+function setSyncStatus(msg, type) {
+syncState.status = msg || '';
+syncState.statusType = type || '';
+var el = document.getElementById('hmSyncStatus');
+if (el) {
+el.textContent = syncState.status;
+el.className = 'hm-sync-status' + (type ? ' is-' + type : '');
+}
+}
+function renderSyncPanel() {
+var host = document.getElementById('hmSyncPanel');
+if (host) host.innerHTML = syncPanelHtml();
+renderSyncQr();
+}
+function getSyncQrUrl() {
+/* Minimal join URL for the QR: only the session code — sparse enough
+   to scan easily. The playlist itself transfers over the PeerJS
+   connection right after joining (see applySyncState). */
+try {
+var u = new URL(window.location.href);
+u.hash = '';
+u.searchParams.set('sync', normalizeSyncCode(syncState.code));
+u.searchParams.delete('himno');
+u.searchParams.delete('vista');
+u.searchParams.delete('lista');
+return u.toString();
+} catch (_) {
+return window.location.href;
+}
+}
+function ensureQrLibLoaded() {
+if (typeof window.qrcode === 'function') return Promise.resolve(window.qrcode);
+var shared = window.__LSB_QRGEN_SHARED__ || (window.__LSB_QRGEN_SHARED__ = { promise: null });
+if (shared.promise) return shared.promise;
+shared.promise = new Promise(function (resolve, reject) {
+var finishReject = function (err) {
+shared.promise = null;
+reject(err || new Error('QR lib no disponible'));
+};
+var onReady = function () {
+if (typeof window.qrcode === 'function') resolve(window.qrcode);
+else finishReject(new Error('QR lib no respondi\u00f3'));
+};
+var existing = document.querySelector('script[data-hm-qrgen="1"]');
+if (existing) {
+existing.addEventListener('load', onReady);
+existing.addEventListener('error', function () { finishReject(new Error('No se pudo cargar QR lib')); });
+if (typeof window.qrcode === 'function') onReady();
+return;
+}
+var sc = document.createElement('script');
+sc.src = QRGEN_URL;
+sc.async = true;
+sc.setAttribute('data-hm-qrgen', '1');
+sc.onload = onReady;
+sc.onerror = function () { finishReject(new Error('No se pudo cargar QR lib')); };
+document.head.appendChild(sc);
+});
+return shared.promise;
+}
+function renderSyncQr() {
+if (syncState.role !== 'host') return;
+var canvas = document.getElementById('hmSyncQr');
+var wrap = document.getElementById('hmSyncQrWrap');
+if (!canvas || !wrap) return;
+var url = getSyncQrUrl();
+if (canvas.getAttribute('data-qr-url') === url && canvas.getAttribute('data-qr-drawn') === '1') {
+wrap.hidden = false;
+return;
+}
+ensureQrLibLoaded().then(function (makeQr) {
+if (syncState.role !== 'host') return;
+var canvas2 = document.getElementById('hmSyncQr');
+var wrap2 = document.getElementById('hmSyncQrWrap');
+var fb2 = document.getElementById('hmSyncQrFallback');
+if (!canvas2 || !wrap2) return;
+if (canvas2.getAttribute('data-qr-url') === url && canvas2.getAttribute('data-qr-drawn') === '1') {
+wrap2.hidden = false;
+return;
+}
+try {
+var qr = makeQr(0, 'M');
+qr.addData(url);
+qr.make();
+var count = qr.getModuleCount();
+var quiet = 2;
+var total = count + quiet * 2;
+var px = Math.max(3, Math.floor(360 / total));
+var size = total * px;
+canvas2.width = size;
+canvas2.height = size;
+var g = canvas2.getContext('2d');
+if (!g) throw new Error('canvas 2d no disponible');
+g.fillStyle = '#ffffff';
+g.fillRect(0, 0, size, size);
+g.fillStyle = '#111111';
+for (var r = 0; r < count; r++) {
+for (var c = 0; c < count; c++) {
+if (qr.isDark(r, c)) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
+}
+}
+canvas2.setAttribute('data-qr-url', url);
+canvas2.setAttribute('data-qr-drawn', '1');
+wrap2.hidden = false;
+if (fb2) fb2.hidden = true;
+} catch (_) {
+wrap2.hidden = true;
+if (fb2) fb2.hidden = false;
+}
+}).catch(function () {
+var wrap3 = document.getElementById('hmSyncQrWrap');
+var fb3 = document.getElementById('hmSyncQrFallback');
+if (wrap3) wrap3.hidden = true;
+if (fb3) fb3.hidden = false;
+});
+}
+function updateSyncUrlParam(code) {
+try {
+var u = new URL(window.location.href);
+if (code) u.searchParams.set('sync', normalizeSyncCode(code));
+else u.searchParams.delete('sync');
+window.history.replaceState(null, '', u.toString());
+} catch (_) {}
+}
+function getSyncJoinUrl() {
+try {
+var u = new URL(window.location.href);
+u.hash = '';
+u.searchParams.set('sync', normalizeSyncCode(syncState.code));
+u.searchParams.delete('himno');
+u.searchParams.delete('vista');
+if (appState.playlist.length) u.searchParams.set('lista', appState.playlist.join(','));
+return u.toString();
+} catch (_) {
+return window.location.href;
+}
+}
+function playlistPlayerHtml() {
+var mode = appState.playlistMode;
+return '<div class="hm-pl-player" id="hmPlPlayer">' +
+'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;">' +
+'<div style="display:flex;gap:6px;flex-wrap:wrap;" role="group" aria-label="Modo de reproducci\u00f3n de la lista">' +
+'<button type="button" class="hm-chip' + (mode === 'step' ? ' is-active' : '') + '" data-pl-mode="step" title="Termina cada himno y espera que pulses Siguiente">Una a una</button>' +
+'<button type="button" class="hm-chip' + (mode === 'continuous' ? ' is-active' : '') + '" data-pl-mode="continuous" title="Pasa autom\u00e1ticamente al siguiente himno">Lista continua</button>' +
+'</div>' +
+'<span style="font-size:11px;color:var(--hm-muted);">' + (appState.followMuted ? 'Siguiendo \u00b7 sin piano' : 'Reproductor de la lista') + '</span>' +
+'</div>' +
+'<div class="hm-pl-transport">' +
+'<button type="button" class="hm-tab-btn" id="hmPlPrev" title="Himno anterior de la lista">\u2039 Anterior</button>' +
+'<button type="button" class="hm-tab-btn is-active" id="hmPlPlayPause">\u25b6 Reproducir lista</button>' +
+'<button type="button" class="hm-tab-btn" id="hmPlNext" title="Himno siguiente de la lista">Siguiente \u203a</button>' +
+'<button type="button" class="hm-chip" id="hmPlStop" title="Detener la lista">\u25a0 Detener</button>' +
+'</div>' +
+'<div class="hm-pl-now" id="hmPlNow"></div>' +
+'</div>';
+}
+function syncPanelHtml() {
+var statusHtml = '<div class="hm-sync-status' + (syncState.statusType ? ' is-' + syncState.statusType : '') + '" id="hmSyncStatus">' + escHtml(syncState.status || '') + '</div>';
+if (syncState.role === 'host') {
+var openCount = 0;
+syncState.conns.forEach(function (c) { if (c && c.open) openCount++; });
+return '<h3>Sincronizar tel\u00e9fonos</h3>' +
+'<p style="font-size:12.5px;color:var(--hm-muted);margin:4px 0 0;">Muestra el c\u00f3digo QR o comparte el c\u00f3digo en voz alta con las personas en este evento. Al unirse recibir\u00e1n esta lista y seguir\u00e1n la m\u00fasica en silencio: el piano de sus tel\u00e9fonos estar\u00e1 silenciado.</p>' +
+'<div class="hm-sync-code">' + escHtml(formatSyncCode(syncState.code)) + '</div>' +
+'<div class="hm-sync-qr-wrap" id="hmSyncQrWrap" hidden>' +
+'<canvas class="hm-sync-qr" id="hmSyncQr" width="148" height="148" role="img" aria-label="C\u00f3digo QR para unirse a la sesi\u00f3n"></canvas>' +
+'<div class="hm-sync-qr-cap"><b>Escanea para unirte</b><br>o escribe el c\u00f3digo de arriba</div>' +
+'</div>' +
+'<div class="hm-sync-qr-fallback" id="hmSyncQrFallback" hidden>QR no disponible: comparte el c\u00f3digo o el enlace de abajo.</div>' +
+'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">' +
+'<button type="button" class="hm-chip" id="hmSyncCopyLink">Copiar enlace de invitaci\u00f3n</button>' +
+'<button type="button" class="hm-chip" id="hmSyncLeave">Terminar sesi\u00f3n</button>' +
+'</div>' +
+'<div class="hm-sync-status" style="text-align:center;">' + (openCount ? (openCount + (openCount === 1 ? ' tel\u00e9fono siguiendo' : ' tel\u00e9fonos siguiendo')) : 'Esperando que se unan\u2026') + '</div>' +
+statusHtml;
+}
+if (syncState.role === 'follower' || syncState.role === 'joining') {
+return '<h3>Sincronizar tel\u00e9fonos</h3>' +
+'<p style="font-size:12.5px;color:var(--hm-muted);margin:4px 0 0;">Est\u00e1s siguiendo al anfitri\u00f3n con el c\u00f3digo <b>' + escHtml(formatSyncCode(syncState.code)) + '</b>. La lista y la posici\u00f3n se actualizan solas y el piano de tu tel\u00e9fono est\u00e1 silenciado para seguir la m\u00fasica en el servicio. Si la pantalla no avanza, toca una vez la pantalla.</p>' +
+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' +
+'<button type="button" class="hm-chip" id="hmSyncLeave">Dejar de seguir</button>' +
+'</div>' +
+statusHtml;
+}
+return '<h3>Sincronizar tel\u00e9fonos</h3>' +
+'<p style="font-size:12.5px;color:var(--hm-muted);margin:4px 0 0;">Crea un c\u00f3digo y comp\u00e1rtelo con quienes est\u00e9n en el mismo evento, o escribe aqu\u00ed el c\u00f3digo que te compartieron. Todos ver\u00e1n la misma lista y la posici\u00f3n actual; en los tel\u00e9fonos que siguen, el piano estar\u00e1 silenciado.</p>' +
+'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">' +
+'<button type="button" class="hm-tab-btn is-active" id="hmSyncCreate">Crear c\u00f3digo</button>' +
+'<input class="hm-sync-input" id="hmSyncCodeInput" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="C\u00d3DIGO" aria-label="C\u00f3digo de sesi\u00f3n">' +
+'<button type="button" class="hm-tab-btn" id="hmSyncJoin">Unirme</button>' +
+'</div>' +
+statusHtml +
+'<p style="font-size:11.5px;color:var(--hm-muted);margin:6px 0 0;">Necesitas conexi\u00f3n a internet. Cualquiera con el c\u00f3digo puede seguir esta sesi\u00f3n; crea uno nuevo para cada evento.</p>';
+}
+function currentPlaylistIdx() {
+if (appState.plIdx >= 0 && appState.plIdx < appState.playlist.length) return appState.plIdx;
+return appState.playlist.indexOf(String(appState.hymnKey));
+}
+function syncPlaylistPlayerUi() {
+try {
+var modeBtns = document.querySelectorAll('[data-pl-mode]');
+for (var mi = 0; mi < modeBtns.length; mi++) {
+var bm = modeBtns[mi];
+bm.classList.toggle('is-active', bm.getAttribute('data-pl-mode') === appState.playlistMode);
+}
+var idx = currentPlaylistIdx();
+var playing = isPlaying() || appState.isCountingIn || appState.isLoadingSamples;
+var playBtn = document.getElementById('hmPlPlayPause');
+if (playBtn) {
+if (playing) playBtn.textContent = '\u275a\u275a Pausar';
+else if (appState.plAwaitNext) playBtn.textContent = '\u25b6 Siguiente himno';
+else if (appState.plActive) playBtn.textContent = '\u25b6 Reproducir';
+else playBtn.textContent = '\u25b6 Reproducir lista';
+}
+var prevBtn = document.getElementById('hmPlPrev');
+if (prevBtn) prevBtn.disabled = !(idx > 0);
+var nextBtn = document.getElementById('hmPlNext');
+if (nextBtn) nextBtn.disabled = !(idx >= 0 && idx + 1 < appState.playlist.length);
+var nowEl = document.getElementById('hmPlNow');
+if (nowEl) {
+if (!appState.playlist.length) {
+nowEl.textContent = 'Tu lista est\u00e1 vac\u00eda.';
+} else if (appState.followMuted) {
+nowEl.innerHTML = '<b>Siguiendo al anfitri\u00f3n</b> \u00b7 piano silenciado' + (idx >= 0 ? ' \u00b7 Himno ' + escHtml(appState.playlist[idx]) + ' (' + (idx + 1) + ' de ' + appState.playlist.length + ')' : '');
+} else if (appState.plAwaitNext && idx >= 0 && idx + 1 < appState.playlist.length) {
+var nk = String(appState.playlist[idx + 1]);
+var nm = appState.indexMap ? appState.indexMap[nk] : null;
+nowEl.innerHTML = 'Una a una \u00b7 listo el siguiente: <b>' + nk + (nm ? ' \u00b7 ' + escHtml(nm.t) : '') + '</b>';
+} else if (idx >= 0) {
+var ck = String(appState.playlist[idx]);
+var cm = appState.indexMap ? appState.indexMap[ck] : null;
+nowEl.innerHTML = (playing ? 'Sonando: ' : 'En pausa: ') + '<b>Himno ' + ck + (cm ? ' \u00b7 ' + escHtml(cm.t) : '') + '</b> \u00b7 ' + (idx + 1) + ' de ' + appState.playlist.length + (appState.playlistMode === 'step' ? ' \u00b7 Una a una' : ' \u00b7 Lista continua');
+} else {
+nowEl.textContent = appState.playlist.length + (appState.playlist.length === 1 ? ' himno en la lista.' : ' himnos en la lista.');
+}
+}
+var rows = document.querySelectorAll('[data-pl-row]');
+for (var ri = 0; ri < rows.length; ri++) {
+var rIdx = Number(rows[ri].getAttribute('data-pl-row'));
+rows[ri].classList.toggle('is-current', rIdx === idx && (appState.plActive || appState.followMuted || playing));
+rows[ri].classList.toggle('is-done', appState.plActive && idx >= 0 && rIdx < idx);
+}
+if (els && els.btnNextHymn) {
+var showNext = appState.plActive && idx >= 0 && idx + 1 < appState.playlist.length && syncState.role !== 'follower';
+els.btnNextHymn.hidden = !showNext;
+if (showNext) els.btnNextHymn.textContent = 'Siguiente himno ' + String(appState.playlist[idx + 1]) + ' \u203a';
+}
+} catch (_) {}
+}
+function setPlaylistMode(mode) {
+if (syncState.role === 'follower') {
+setSyncStatus('Est\u00e1s siguiendo al anfitri\u00f3n: el modo lo controla su tel\u00e9fono.', 'err');
+renderSyncPanel();
+return;
+}
+appState.playlistMode = mode === 'step' ? 'step' : 'continuous';
+persist();
+syncPlaylistPlayerUi();
+broadcastSync(true);
+}
+function startPlaylistPlayback(startIdx) {
+if (syncState.role === 'follower') {
+setSyncStatus('Est\u00e1s siguiendo al anfitri\u00f3n: tu piano est\u00e1 silenciado y no puedes controlar la reproducci\u00f3n.', 'err');
+renderSyncPanel();
+return Promise.resolve(false);
+}
+if (!appState.playlist.length) return Promise.resolve(false);
+var idx = Math.max(0, Math.min(appState.playlist.length - 1, Number(startIdx) || 0));
+return playPlaylistIndex(idx);
+}
+function playPlaylistIndex(idx) {
+if (idx < 0 || idx >= appState.playlist.length) return Promise.resolve(false);
+if (appState.plTimer) { clearTimeout(appState.plTimer); appState.plTimer = null; }
+var myToken = ++appState.plToken;
+appState.plActive = true;
+appState.plIdx = idx;
+appState.plAwaitNext = false;
+var k = String(appState.playlist[idx]);
+syncPlaylistPlayerUi();
+return openHymn(k, false, { keepQueue: true }).then(function () {
+if (myToken !== appState.plToken || !appState.plActive) return false;
+if (String(appState.hymnKey) !== k || !appState.activeHymnDef || !appState.compiled) return false;
+if (idx + 1 < appState.playlist.length) {
+ensureHymnLoaded(String(appState.playlist[idx + 1])).catch(function () {});
+}
+startPlayback('auto');
+syncPlaylistPlayerUi();
+broadcastSync(true);
+return true;
+}).catch(function () { return false; });
+}
+function playlistStepHymn(dir) {
+if (syncState.role === 'follower') return;
+var idx = currentPlaylistIdx();
+var ni = (idx < 0 ? (dir > 0 ? 0 : appState.playlist.length - 1) : idx + dir);
+if (ni < 0 || ni >= appState.playlist.length) return;
+playPlaylistIndex(ni);
+}
+function togglePlaylistPlayback() {
+if (syncState.role === 'follower') {
+setSyncStatus('Est\u00e1s siguiendo al anfitri\u00f3n: tu piano est\u00e1 silenciado y no puedes controlar la reproducci\u00f3n.', 'err');
+renderSyncPanel();
+return;
+}
+if (isPlaying() || appState.isCountingIn || appState.isLoadingSamples) {
+stopPlayback(false);
+syncPlaylistPlayerUi();
+return;
+}
+if (appState.plAwaitNext && appState.plIdx + 1 < appState.playlist.length) {
+playPlaylistIndex(appState.plIdx + 1);
+return;
+}
+if (appState.plActive && appState.activeHymnDef && appState.compiled && String(appState.plIdx >= 0 ? appState.playlist[appState.plIdx] : '') === String(appState.hymnKey)) {
+startPlayback('auto');
+syncPlaylistPlayerUi();
+return;
+}
+var startIdx = appState.plActive && appState.plIdx >= 0 ? appState.plIdx : 0;
+startPlaylistPlayback(startIdx);
+}
+function stopPlaylistPlayback() {
+appState.plActive = false;
+appState.plAwaitNext = false;
+appState.plIdx = -1;
+appState.plToken++;
+if (appState.plTimer) { clearTimeout(appState.plTimer); appState.plTimer = null; }
+if (isPlaying() || appState.isCountingIn || appState.isLoadingSamples) stopPlayback(true);
+syncPlaylistPlayerUi();
+broadcastSync(true);
+}
+function handlePlaylistHymnEnded() {
+if (!appState.plActive && !appState.followMuted) return false;
+if (appState.loopPhrase || appState.echoMode || appState.waitMode) return false;
+var idx = currentPlaylistIdx();
+if (idx < 0) return false;
+appState.plIdx = idx;
+var hasNext = idx + 1 < appState.playlist.length;
+if (appState.playlistMode === 'step') {
+appState.plAwaitNext = hasNext;
+stopPlayback(true);
+if (hasNext) {
+appState.plActive = true;
+els.orbCaption.textContent = 'Siguiente: Himno ' + String(appState.playlist[idx + 1]) + ' \u00b7 pulsa \u25b6 para continuar una a una';
+} else {
+appState.plActive = false;
+appState.plIdx = -1;
+els.orbCaption.textContent = 'Lista completada';
+}
+syncPlaylistPlayerUi();
+broadcastSync(true);
+return true;
+}
+stopPlayback(true);
+if (!hasNext) {
+appState.plActive = false;
+appState.plAwaitNext = false;
+appState.plIdx = -1;
+els.orbCaption.textContent = 'Lista completada';
+syncPlaylistPlayerUi();
+broadcastSync(true);
+return true;
+}
+var nextIdx = idx + 1;
+els.orbCaption.textContent = 'Siguiente himno ' + String(appState.playlist[nextIdx]) + '\u2026';
+syncPlaylistPlayerUi();
+broadcastSync(true);
+if (appState.plTimer) clearTimeout(appState.plTimer);
+appState.plTimer = setTimeout(function () {
+appState.plTimer = null;
+if (appState.plActive || appState.followMuted) playPlaylistIndex(nextIdx);
+}, 1600);
+return true;
+}
+function ensurePeerJsLoaded() {
+if (window.Peer) return Promise.resolve(window.Peer);
+var shared = window.__LSB_PEERJS_SHARED__ || (window.__LSB_PEERJS_SHARED__ = { promise: null });
+if (shared.promise) return shared.promise;
+shared.promise = new Promise(function (resolve, reject) {
+var finishReject = function (err) {
+shared.promise = null;
+reject(err || new Error('PeerJS no disponible'));
+};
+var existing = document.querySelector('script[data-hm-peerjs="1"]');
+var onReady = function () {
+if (window.Peer) resolve(window.Peer);
+else finishReject(new Error('PeerJS no respondi\u00f3'));
+};
+if (existing) {
+existing.addEventListener('load', onReady);
+existing.addEventListener('error', function () { finishReject(new Error('No se pudo cargar PeerJS')); });
+if (window.Peer) onReady();
+return;
+}
+var sc = document.createElement('script');
+sc.src = PEERJS_URL;
+sc.async = true;
+sc.setAttribute('data-hm-peerjs', '1');
+sc.onload = onReady;
+sc.onerror = function () { finishReject(new Error('No se pudo cargar PeerJS')); };
+document.head.appendChild(sc);
+});
+return shared.promise;
+}
+function buildSyncState() {
+var idx = currentPlaylistIdx();
+var pulse = appState.cursorPulse || 0;
+try {
+var ctx = audio && audio.getAudioContext ? audio.getAudioContext() : null;
+if (isPlaying() && ctx && appState.compiled) {
+pulse = Math.max(0, audioTimeToPulse(audio.getVisualAudioTime(ctx), getCurrentBpm()));
+}
+} catch (_) {}
+return {
+t: 'state',
+version: 1,
+seq: ++syncState.seq,
+code: syncState.code,
+playlist: appState.playlist.slice(),
+plIdx: idx,
+plActive: !!appState.plActive,
+plAwaitNext: !!appState.plAwaitNext,
+playlistMode: appState.playlistMode,
+hymnKey: String(appState.hymnKey),
+stanzaIdx: appState.stanzaIdx,
+phraseIdx: appState.phraseIdx,
+pulse: Math.round(pulse * 100) / 100,
+totalPulses: appState.compiled ? appState.compiled.totalPulses : 0,
+playing: isPlaying() || appState.isCountingIn || appState.isLoadingSamples,
+bpm: getCurrentBpm(),
+transpose: getCurrentTranspose(),
+sentAt: Date.now()
+};
+}
+function broadcastSync(force) {
+if (syncState.role !== 'host' || !syncState.peer) return;
+var now = Date.now();
+if (!force && now - syncState.lastSentAt < 800) return;
+syncState.lastSentAt = now;
+var msg = buildSyncState();
+syncState.conns.forEach(function (c) {
+if (c && c.open) {
+try { c.send(msg); } catch (_) {}
+}
+});
+}
+function startSyncHeartbeat() {
+if (_syncHeartbeatStarted) return;
+_syncHeartbeatStarted = true;
+setInterval(function () {
+if (syncState.role === 'host') broadcastSync(false);
+}, 900);
+}
+function handleHostConnection(conn) {
+if (syncState.conns.indexOf(conn) === -1) syncState.conns.push(conn);
+var drop = function () {
+var i = syncState.conns.indexOf(conn);
+if (i !== -1) syncState.conns.splice(i, 1);
+renderSyncPanel();
+};
+conn.on('open', function () {
+renderSyncPanel();
+try { conn.send(buildSyncState()); } catch (_) {}
+});
+conn.on('data', function (data) {
+if (data && data.t === 'hello') {
+try { conn.send(buildSyncState()); } catch (_) {}
+}
+});
+conn.on('close', drop);
+conn.on('error', drop);
+}
+function createSyncSession() {
+if (syncState.role === 'host' || syncState.role === 'joining') return;
+if (syncState.role === 'follower') leaveSyncSession(true);
+setSyncStatus('Creando c\u00f3digo\u2026', '');
+renderSyncPanel();
+ensurePeerJsLoaded().then(function (PeerCtor) {
+if (!PeerCtor) throw new Error('PeerJS no disponible');
+return new Promise(function (resolve, reject) {
+var attempts = 0;
+var settled = false;
+function tryCreate() {
+var code = generateSyncCode();
+var peer = null;
+try {
+peer = new PeerCtor(syncPeerId(code), { debug: 0 });
+} catch (err) {
+reject(err);
+return;
+}
+peer.on('open', function () {
+if (settled) return;
+settled = true;
+syncState.role = 'host';
+syncState.code = code;
+syncState.peer = peer;
+if (!syncState.conns) syncState.conns = [];
+updateSyncUrlParam(code);
+startSyncHeartbeat();
+renderSyncPanel();
+setSyncStatus('C\u00f3digo listo. Comp\u00e1rtelo con quienes est\u00e9n en este evento.', 'ok');
+broadcastSync(true);
+resolve(code);
+});
+peer.on('connection', function (conn) { handleHostConnection(conn); });
+peer.on('disconnected', function () {
+try { peer.reconnect(); } catch (_) {}
+});
+peer.on('error', function (err) {
+if (!settled && err && err.type === 'unavailable-id') {
+try { peer.destroy(); } catch (_) {}
+if (++attempts <= 3) tryCreate();
+else reject(new Error('No se pudo reservar un c\u00f3digo'));
+} else if (!settled) {
+settled = true;
+reject(err || new Error('Error de conexi\u00f3n'));
+}
+});
+}
+tryCreate();
+});
+}).catch(function () {
+syncState.role = null;
+syncState.code = '';
+setSyncStatus('No se pudo crear la sesi\u00f3n. Revisa tu conexi\u00f3n a internet e int\u00e9ntalo de nuevo.', 'err');
+renderSyncPanel();
+});
+}
+function failJoinSync(msg) {
+var codeKept = syncState.code;
+leaveSyncSession(true);
+syncState.code = codeKept;
+syncState.reconnects = 0;
+setSyncStatus(msg, 'err');
+renderSyncPanel();
+}
+function scheduleFollowerReconnect() {
+if (syncState.role !== 'follower' && syncState.role !== 'joining') return;
+if (syncState.hostEnded || syncState.reconnects >= 3) {
+failJoinSync('Se perdi\u00f3 la conexi\u00f3n con el anfitri\u00f3n. Tu lista qued\u00f3 guardada en este tel\u00e9fono; pulsa Unirme para volver a intentarlo.');
+return;
+}
+syncState.reconnects++;
+var code = syncState.code;
+leaveSyncSession(true);
+syncState.code = code;
+setSyncStatus('Conexi\u00f3n perdida. Reconectando (' + syncState.reconnects + '/3)\u2026', 'err');
+renderSyncPanel();
+setTimeout(function () {
+if (syncState.role === null && !syncState.hostEnded) joinSyncSession(code, true);
+}, 1800);
+}
+function joinSyncSession(rawCode, isReconnect) {
+if (!isReconnect) {
+syncState.reconnects = 0;
+syncState.hostEnded = false;
+}
+var code = normalizeSyncCode(rawCode);
+if (code.length !== 6) {
+setSyncStatus('Escribe el c\u00f3digo de 6 caracteres que te compartieron.', 'err');
+renderSyncPanel();
+return;
+}
+if (syncState.role === 'host' || syncState.role === 'follower' || syncState.role === 'joining') leaveSyncSession(true);
+if (audio && typeof audio.unlockAudio === 'function') {
+try { audio.unlockAudio(); } catch (_) {}
+}
+appState.followMuted = true;
+syncEngineAudioSettings();
+syncState.role = 'joining';
+syncState.code = code;
+setSyncStatus('Conectando con el anfitri\u00f3n\u2026', '');
+renderSyncPanel();
+ensurePeerJsLoaded().then(function (PeerCtor) {
+if (!PeerCtor) throw new Error('PeerJS no disponible');
+var peer = new PeerCtor({ debug: 0 });
+syncState.peer = peer;
+peer.on('open', function () {
+var conn = peer.connect(syncPeerId(code), { reliable: true });
+syncState.conn = conn;
+var done = false;
+conn.on('open', function () {
+if (done) return;
+done = true;
+if (syncState.role !== 'joining') return;
+syncState.role = 'follower';
+updateSyncUrlParam(code);
+renderSyncPanel();
+setSyncStatus('Conectado. Siguiendo al anfitri\u00f3n en silencio.', 'ok');
+try { conn.send({ t: 'hello' }); } catch (_) {}
+});
+conn.on('data', function (data) { applySyncState(data); });
+conn.on('close', function () {
+if (syncState.role === 'follower') {
+scheduleFollowerReconnect();
+}
+});
+conn.on('error', function () {
+if (!done && syncState.role === 'joining') {
+done = true;
+scheduleFollowerReconnect();
+}
+});
+setTimeout(function () {
+if (!done && syncState.role === 'joining') {
+done = true;
+scheduleFollowerReconnect();
+}
+}, 15000);
+});
+peer.on('disconnected', function () {
+try { peer.reconnect(); } catch (_) {}
+});
+peer.on('error', function (err) {
+if (syncState.role === 'joining') {
+if (err && err.type === 'browser-incompatible') {
+failJoinSync('Este navegador no soporta la sincronizaci\u00f3n en tiempo real. Prueba con Chrome o Safari actualizados.');
+} else {
+scheduleFollowerReconnect();
+}
+} else if (syncState.role === 'follower' && err && err.type === 'network') {
+setSyncStatus('Sin conexi\u00f3n con el anfitri\u00f3n. Reconectando\u2026', 'err');
+}
+});
+}).catch(function () {
+appState.followMuted = false;
+syncEngineAudioSettings();
+syncState.role = null;
+syncState.code = '';
+setSyncStatus('No se pudo conectar. Revisa tu conexi\u00f3n a internet e int\u00e9ntalo de nuevo.', 'err');
+renderSyncPanel();
+});
+}
+function leaveSyncSession(silent) {
+var wasFollower = syncState.role === 'follower' || syncState.role === 'joining';
+if (syncState.role === 'host') {
+syncState.conns.forEach(function (c) {
+try { if (c && c.open) c.send({ t: 'bye' }); } catch (_) {}
+});
+}
+try {
+syncState.conns.forEach(function (c) {
+try { if (c) c.close(); } catch (_) {}
+});
+} catch (_) {}
+syncState.conns = [];
+if (syncState.conn) {
+try { syncState.conn.close(); } catch (_) {}
+}
+if (syncState.peer) {
+try { syncState.peer.destroy(); } catch (_) {}
+}
+syncState.peer = null;
+syncState.conn = null;
+syncState.role = null;
+syncState.code = '';
+appState.followMuted = false;
+syncEngineAudioSettings();
+updateSyncUrlParam('');
+if (wasFollower && (isPlaying() || appState.isCountingIn)) stopPlayback(true);
+syncState.status = silent ? '' : 'Sesi\u00f3n cerrada.';
+syncState.statusType = '';
+renderSyncPanel();
+syncPlaylistPlayerUi();
+}
+function copySyncLink() {
+var link = getSyncJoinUrl();
+var doneMsg = 'Enlace de invitaci\u00f3n copiado.';
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(link).then(function () {
+setSyncStatus(doneMsg, 'ok');
+}).catch(function () {
+setSyncStatus('Copia este enlace: ' + link, '');
+});
+} else {
+setSyncStatus('Copia este enlace: ' + link, '');
+}
+}
+function followSeekToPulse(pulse) {
+if (!appState.compiled) return;
+var total = appState.compiled.totalPulses || 0;
+var p = Math.max(0, Math.min(total, Number(pulse) || 0));
+appState.cursorPulse = p;
+var notes = appState.compiled.notes || [];
+var rn = 0;
+while (rn < notes.length && notes[rn].seqPulse <= p + 0.01) rn++;
+appState.nextNotePtr = rn;
+var ac = appState.compiled.accompEvents || [];
+var ra = 0;
+while (ra < ac.length && ac[ra].seqPulse <= p + 0.01) ra++;
+appState.nextAccompPtr = ra;
+var hmList = appState.compiled.harmonies || [];
+var rh = 0;
+while (rh < hmList.length && hmList[rh].seqPulse <= p + 0.01) rh++;
+appState.nextHarmPtr = rh;
+appState.activeNoteIdx = -1;
+appState.activeHarmIdx = -1;
+appState.activeSylIdx = -1;
+syncAllUi();
+try { positionBouncingBall(p, rn, false); } catch (_) {}
+}
+function applySyncState(msg) {
+if (!msg) return;
+if (syncState.role !== 'follower' && syncState.role !== 'joining') return;
+if (msg.t === 'bye') {
+syncState.hostEnded = true;
+failJoinSync('El anfitri\u00f3n termin\u00f3 la sesi\u00f3n. Tu lista qued\u00f3 guardada en este tel\u00e9fono.');
+return;
+}
+if (msg.t !== 'state') return;
+if (msg.code && normalizeSyncCode(msg.code) !== normalizeSyncCode(syncState.code)) return;
+syncState.reconnects = 0;
+msg.receivedAt = Date.now();
+appState.followMuted = true;
+syncEngineAudioSettings();
+var changedPl = false;
+if (Array.isArray(msg.playlist)) {
+var np = msg.playlist.map(String);
+if (np.join(',') !== appState.playlist.join(',')) {
+appState.playlist = np;
+changedPl = true;
+}
+}
+if (msg.playlistMode === 'step' || msg.playlistMode === 'continuous') appState.playlistMode = msg.playlistMode;
+appState.plActive = !!msg.plActive;
+appState.plIdx = typeof msg.plIdx === 'number' ? msg.plIdx : -1;
+appState.plAwaitNext = !!msg.plAwaitNext;
+var targetHymn = String(msg.hymnKey || appState.hymnKey);
+if (msg.bpm) appState.bpmByHymn[targetHymn] = msg.bpm;
+if (msg.transpose != null) appState.transposeByHymn[targetHymn] = msg.transpose || 0;
+var needHymn = targetHymn && targetHymn !== String(appState.hymnKey);
+var needPhrasePos = !needHymn && appState.activeHymnDef && (Number(msg.stanzaIdx) !== appState.stanzaIdx || Number(msg.phraseIdx) !== appState.phraseIdx);
+if (needHymn) {
+openHymn(targetHymn, false, { keepQueue: true }).then(function () {
+if (syncState.role !== 'follower' && syncState.role !== 'joining') return;
+if (!appState.activeHymnDef || !appState.compiled) return;
+loadPhrase(targetHymn, Number(msg.stanzaIdx) || 0, Number(msg.phraseIdx) || 0, false);
+followSeekToPulse(msg.pulse);
+if (msg.playing) {
+startPlayback('auto');
+els.orbCaption.textContent = 'Siguiendo al anfitri\u00f3n \u00b7 Piano silenciado';
+} else {
+syncAllUi();
+}
+syncPlaylistPlayerUi();
+}).catch(function () {});
+} else if (needPhrasePos) {
+if (isPlaying() || appState.isCountingIn || appState.isLoadingSamples) stopPlayback(true);
+loadPhrase(appState.hymnKey, Number(msg.stanzaIdx) || 0, Number(msg.phraseIdx) || 0, false);
+followSeekToPulse(msg.pulse);
+if (msg.playing) {
+startPlayback('auto');
+els.orbCaption.textContent = 'Siguiendo al anfitri\u00f3n \u00b7 Piano silenciado';
+} else {
+syncAllUi();
+}
+} else if (msg.playing) {
+if (!isPlaying() && !appState.isCountingIn && !appState.isLoadingSamples) {
+followSeekToPulse(msg.pulse);
+startPlayback('auto');
+els.orbCaption.textContent = 'Siguiendo al anfitri\u00f3n \u00b7 Piano silenciado';
+} else if (appState.compiled) {
+var expected = (Number(msg.pulse) || 0) + ((Date.now() - msg.receivedAt) / 1000) * (getCurrentBpm() / 60);
+var localPulse = appState.cursorPulse || 0;
+try {
+var fctx = audio && audio.getAudioContext ? audio.getAudioContext() : null;
+if (fctx) localPulse = Math.max(0, audioTimeToPulse(audio.getVisualAudioTime(fctx), getCurrentBpm()));
+} catch (_) {}
+if (Math.abs(localPulse - expected) > 1.25) followSeekToPulse(expected);
+}
+} else {
+if (!appState.plTimer) {
+if (isPlaying() || appState.isCountingIn || appState.isLoadingSamples) stopPlayback(true);
+if (appState.compiled) followSeekToPulse(msg.pulse);
+}
+}
+if (changedPl) {
+persist();
+els.plBadge.textContent = String(appState.playlist.length);
+updateUrlDeepLink();
+if (appState.view === 'playlist') renderPlaylistView();
+}
+syncPlaylistPlayerUi();
+}
 var _playlistDelegated = false;
 function renderPlaylistView() {
 els.plBadge.textContent = String(appState.playlist.length);
 var rows = appState.playlist.map(function (k, idx) {
 var m = appState.indexMap ? appState.indexMap[k] : null;
 var title = m ? m.t : ('Himno ' + k);
-return '<div class="hm-pl-row">' +
+return '<div class="hm-pl-row" data-pl-row="' + idx + '">' +
+'<button type="button" class="hm-mini-btn" data-pl-play="' + idx + '" title="Reproducir desde este himno">\u25b6</button>' +
 '<button type="button" class="hm-pl-item-btn" data-open-hymn="' + k + '"><span style="color:var(--hm-rubric);font-weight:700;">' + k + '</span> \u00b7 ' + escHtml(title) + '</button>' +
 '<div class="hm-hc-actions">' +
 '<button type="button" class="hm-mini-btn" data-move="' + idx + ':-1" title="Subir">\u2191</button>' +
@@ -4799,16 +5638,36 @@ els.viewPlaylist.innerHTML =
 '</div>' +
 '</div>' +
 '<div id="hmPlCopyNote" style="font-size:12px;color:#15803d;margin-bottom:6px;" hidden>Enlace copiado al portapapeles.</div>' +
+playlistPlayerHtml() +
 '<div class="hm-pl-items">' + (rows || '<p style="color:var(--hm-muted);font-style:italic;">Tu lista est\u00e1 vac\u00eda. Toca \u201c+ Lista\u201d en cualquier himno del cat\u00e1logo o carga el Domingo de Hoy.</p>') + '</div>' +
+'<div class="hm-sync-panel" id="hmSyncPanel">' + syncPanelHtml() + '</div>' +
 '</div>';
+syncPlaylistPlayerUi();
+renderSyncQr();
 if (!_playlistDelegated) {
 _playlistDelegated = true;
 els.viewPlaylist.addEventListener('click', function (ev) {
 var target = ev.target;
 if (target.closest('#hmPlStart')) {
-if (appState.playlist.length) openHymn(appState.playlist[0]);
+if (appState.playlist.length) startPlaylistPlayback(0);
 return;
 }
+if (target.closest('#hmPlPlayPause')) { togglePlaylistPlayback(); return; }
+if (target.closest('#hmPlPrev')) { playlistStepHymn(-1); return; }
+if (target.closest('#hmPlNext')) { playlistStepHymn(1); return; }
+if (target.closest('#hmPlStop')) { stopPlaylistPlayback(); return; }
+var modeBtn = target.closest('[data-pl-mode]');
+if (modeBtn) { setPlaylistMode(modeBtn.getAttribute('data-pl-mode')); return; }
+var rowPlay = target.closest('[data-pl-play]');
+if (rowPlay) { startPlaylistPlayback(Number(rowPlay.getAttribute('data-pl-play'))); return; }
+if (target.closest('#hmSyncCreate')) { createSyncSession(); return; }
+if (target.closest('#hmSyncJoin')) {
+var codeInp = document.getElementById('hmSyncCodeInput');
+joinSyncSession(codeInp ? codeInp.value : '');
+return;
+}
+if (target.closest('#hmSyncLeave')) { leaveSyncSession(false); return; }
+if (target.closest('#hmSyncCopyLink')) { copySyncLink(); return; }
 if (target.closest('#hmPlCopy')) {
 var link = getSharePlaylistUrl();
 if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4819,6 +5678,7 @@ if (note) { note.hidden = false; note.textContent = 'Enlace listo: ' + link; }
 return;
 }
 if (target.closest('#hmPlClear')) {
+stopPlaylistPlayback();
 appState.playlist = [];
 persist();
 updateUrlDeepLink();
@@ -4834,6 +5694,7 @@ if (to < 0 || to >= appState.playlist.length) return;
 var tmp = appState.playlist[idx];
 appState.playlist[idx] = appState.playlist[to];
 appState.playlist[to] = tmp;
+appState.plIdx = appState.playlist.indexOf(String(appState.hymnKey));
 persist();
 updateUrlDeepLink();
 renderPlaylistView();
@@ -4842,13 +5703,22 @@ return;
 var rm = target.closest('[data-rm]');
 if (rm) {
 appState.playlist.splice(Number(rm.getAttribute('data-rm')), 1);
+appState.plIdx = appState.playlist.indexOf(String(appState.hymnKey));
+broadcastSync(true);
 persist();
 updateUrlDeepLink();
 renderPlaylistView();
 return;
 }
 var openB = target.closest('[data-open-hymn]');
-if (openB) openHymn(openB.getAttribute('data-open-hymn'));
+if (openB) {
+if (syncState.role === 'follower' || syncState.role === 'joining') {
+setSyncStatus('Est\u00e1s siguiendo al anfitri\u00f3n: tu pantalla sigue la m\u00fasica autom\u00e1ticamente.', 'err');
+renderSyncPanel();
+} else {
+openHymn(openB.getAttribute('data-open-hymn'));
+}
+}
 });
 }
 }
@@ -5533,9 +6403,16 @@ prewarmStanzaPhrases(h, appState.hymnKey, appState.stanzaIdx, getCurrentTranspos
 mountPhraseScoreIntoDock(appState.compiled);
 }
 syncAllUi();
+broadcastSync(true);
 }
-function openHymn(hymnKey, stayInView) {
+function openHymn(hymnKey, stayInView, opts) {
 var k = String(hymnKey);
+if (!opts || !opts.keepQueue) {
+appState.plActive = false;
+appState.plAwaitNext = false;
+appState.plToken++;
+if (appState.plTimer) { clearTimeout(appState.plTimer); appState.plTimer = null; }
+}
 if (isPlaying() || appState.isLoadingSamples || appState.isCountingIn) stopPlayback(true);
 if (audio && audio.prefetchSampleBytes) audio.prefetchSampleBytes(false);
 appState.hymnKey = k;
@@ -5545,7 +6422,7 @@ appState.echoPhase = 'idle';
 addRecent(k);
 if (!stayInView) switchView('sing');
 els.viewSing.innerHTML = '<div class="hm-reader-card"><p style="font-style:italic;color:var(--hm-muted);">Cargando himno ' + k + '\u2026</p></div>';
-ensureHymnLoaded(k).then(function (doc) {
+return ensureHymnLoaded(k).then(function (doc) {
 appState.activeHymnDef = doc;
 renderSingReader();
 loadPhrase(k, 0, 0, false);
@@ -5816,6 +6693,7 @@ renderVisualFrame();
 return;
 }
 if (!nextTarget) {
+if (handlePlaylistHymnEnded()) return;
 stopPlayback(false);
 els.orbCaption.textContent = 'Himno completado';
 return;
@@ -5851,6 +6729,7 @@ prewarmStanzaPhrases(appState.activeHymnDef, appState.hymnKey, appState.stanzaId
 mountPhraseScoreIntoDock(appState.compiled);
 }
 syncAllUi();
+broadcastSync(true);
 scheduleAudioAhead();
 visAudioTime = audio.getVisualAudioTime(ctx);
 visPulse = Math.max(0, audioTimeToPulse(visAudioTime, bpm));
@@ -5969,6 +6848,8 @@ if (isPlaying()) scheduleAudioAhead();
 }, 35);
 scheduleAudioAhead();
 renderVisualFrame();
+broadcastSync(true);
+syncPlaylistPlayerUi();
 }
 function startPlayback(mode) {
 if (appState.cueTimer) { clearTimeout(appState.cueTimer); appState.cueTimer = null; }
@@ -6006,7 +6887,7 @@ appState.isLoadingSamples = true;
 syncPlaybackButtonsUi();
 els.orbCaption.textContent = sampleSt !== 'ready' ? 'Preparando muestras de piano\u2026' : 'Iniciando audio\u2026';
 }
-audio.ensurePianoReady(2800).then(function (readyCtx) {
+audio.ensurePianoReady(appState.followMuted ? 350 : 2800).then(function (readyCtx) {
 if (myToken !== appState.launchToken || !readyCtx || !appState.compiled) return;
 if (mode === 'hold' && appState.activePointerId == null && !appState.spaceHeld) {
 appState.isLoadingSamples = false;
@@ -6072,6 +6953,8 @@ audio.dampPianoQuickly();
 els.orbCaption.textContent = 'Mantener \u00b7 Espacio \u00b7 o \u25b6';
 positionBouncingBall(appState.cursorPulse, appState.nextNotePtr, false);
 drawRibbonNow(false);
+broadcastSync(true);
+syncPlaylistPlayerUi();
 return;
 }
 if (wasPlaying) {
@@ -6094,6 +6977,8 @@ els.orbCaption.textContent = 'En pausa \u00b7 Mantener o \u25b6';
 }
 }
 drawRibbonNow(false);
+broadcastSync(true);
+syncPlaylistPlayerUi();
 }
 function setBpm(val) {
 var clamped = Math.max(52, Math.min(152, Math.round(Number(val) / 2) * 2));
@@ -6112,6 +6997,7 @@ appState.queuedNext.startAudioTime = pulseToAudioTime(appState.compiled.totalPul
 }
 syncAllUi();
 if (isPlaying() && ctx) scheduleAudioAhead();
+broadcastSync(true);
 }
 function switchView(v) {
 appState.view = v;
@@ -6130,7 +7016,7 @@ if (v === 'catalog') {
 if (isPlaying()) stopPlayback(false);
 renderCatalogView();
 } else if (v === 'playlist') {
-if (isPlaying()) stopPlayback(false);
+if (isPlaying() && !appState.plActive && syncState.role !== 'follower') stopPlayback(false);
 renderPlaylistView();
 } else if (v === 'salterio') {
 if (isPlaying()) stopPlayback(true);
@@ -6240,6 +7126,15 @@ els.autoPlayBtn.addEventListener('click', function (ev) {
 ev.preventDefault();
 if (appState.isAutoPlaying || appState.isCountingIn || appState.isLoadingSamples) stopPlayback(false);
 else { startPlayback('auto'); setTimeout(function () { syncReaderHighlights(true); }, 40); }
+});
+if (els.btnNextHymn) els.btnNextHymn.addEventListener('click', function (ev) {
+ev.preventDefault();
+if (syncState.role === 'follower' || syncState.role === 'joining') return;
+if (appState.plAwaitNext) {
+if (appState.plIdx + 1 < appState.playlist.length) playPlaylistIndex(appState.plIdx + 1);
+} else {
+playlistStepHymn(1);
+}
 });
 els.tempoSlider.addEventListener('input', function (ev) { setBpm(ev.target.value); });
 document.getElementById('hmTempoDown').addEventListener('click', function () { setBpm(getCurrentBpm() - 4); });
@@ -6447,7 +7342,23 @@ getState: function () { return appState; },
 openHymn: openHymn,
 switchView: switchView,
 setTranspose: setTranspose,
-setBpm: setBpm
+setBpm: setBpm,
+startPlaylistPlayback: startPlaylistPlayback,
+playPlaylistIndex: playPlaylistIndex,
+playlistStepHymn: playlistStepHymn,
+togglePlaylistPlayback: togglePlaylistPlayback,
+stopPlaylistPlayback: stopPlaylistPlayback,
+setPlaylistMode: setPlaylistMode,
+createSyncSession: createSyncSession,
+joinSyncSession: joinSyncSession,
+leaveSyncSession: leaveSyncSession,
+handlePlaylistHymnEnded: handlePlaylistHymnEnded,
+buildSyncState: buildSyncState,
+getSyncQrUrl: getSyncQrUrl,
+renderSyncQr: renderSyncQr,
+getSyncState: function () { return syncState; },
+normalizeSyncCode: normalizeSyncCode,
+formatSyncCode: formatSyncCode
 };
 window.__HL_PIANO_ENGINE__ = {
 compilePhraseData: audio.compilePhraseData,
@@ -6462,6 +7373,7 @@ syncTopUtilityUi();
 els.viewCatalog.innerHTML = '<div style="padding:28px;text-align:center;color:var(--hm-muted);">Cargando \u00edndice de 670 himnos\u2026</div>';
 loadInitialCatalog().then(function () {
 var initialHymn = null;
+var qSyncCode = null;
 try {
 var sp = new URLSearchParams(window.location.search);
 var qL = sp.get('lista');
@@ -6470,6 +7382,7 @@ var parsedL = qL.split(',').map(function (s) { return s.trim(); }).filter(functi
 if (parsedL.length) appState.playlist = parsedL;
 }
 var qH = sp.get('himno');
+qSyncCode = sp.get('sync');
 if (qH && appState.indexMap[qH]) initialHymn = qH;
 else if (window.location.hash) {
 var hm = window.location.hash.replace(/^#/, '').replace(/^himno=/, '');
@@ -6483,7 +7396,10 @@ if (audio && audio.prefetchSampleBytes) audio.prefetchSampleBytes(false);
 });
 var spInit = null; try { spInit = new URLSearchParams(window.location.search); } catch (_) {}
 var wantSalterio = spInit && (spInit.get('vista') === 'salterio' || spInit.get('psalm') || spInit.get('office'));
-if (initialHymn) {
+if (qSyncCode && normalizeSyncCode(qSyncCode).length === 6) {
+switchView('playlist');
+joinSyncSession(qSyncCode);
+} else if (initialHymn) {
 openHymn(initialHymn);
 } else if (wantSalterio) {
 switchView('salterio');
