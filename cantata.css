@@ -193,6 +193,105 @@
   align-items: center;
   justify-content: center;
 }
+#himnario-app .hm-search-wrap[hidden],
+#himnario-app .hm-search-pop[hidden] {
+  display: none !important;
+}
+#himnario-app .hm-search-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: min(62vh, 420px);
+  overflow-y: auto;
+  background: var(--hm-card);
+  color: var(--hm-ink);
+  border: 1.5px solid var(--hm-border);
+  border-top: 2.5px solid var(--hm-rubric);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(24, 16, 10, 0.16);
+}
+#himnario-app .hm-search-pop-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  border: none;
+  border-bottom: 1px solid var(--hm-border);
+  background: transparent;
+  color: var(--hm-ink);
+  text-align: left;
+  cursor: pointer;
+  font-size: 13.5px;
+  transition: background 0.12s ease;
+}
+#himnario-app .hm-search-pop-item:last-of-type {
+  border-bottom: none;
+}
+#himnario-app .hm-search-pop-item:hover,
+#himnario-app .hm-search-pop-item.is-hi {
+  background: var(--hm-surface-2);
+  box-shadow: inset 3px 0 0 var(--hm-rubric);
+}
+#himnario-app .hm-search-pop-main {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#himnario-app .hm-sp-num {
+  font-weight: 700;
+  color: var(--hm-rubric);
+  min-width: 36px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+#himnario-app .hm-sp-title {
+  font-family: var(--hm-font-book);
+  font-size: 15.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#himnario-app .hm-sp-meta {
+  font-size: 12px;
+  color: var(--hm-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#himnario-app .hm-search-pop-empty {
+  padding: 14px 16px;
+  text-align: center;
+  color: var(--hm-muted);
+  font-size: 13.5px;
+}
+#himnario-app .hm-search-pop-foot {
+  padding: 8px 12px;
+  border-top: 1px solid var(--hm-border);
+  background: var(--hm-surface);
+  display: flex;
+  justify-content: flex-end;
+}
+#himnario-app .hm-search-pop-all {
+  appearance: none;
+  border: 1px solid var(--hm-border);
+  background: var(--hm-card);
+  color: var(--hm-rubric);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+#himnario-app .hm-search-pop-all:hover {
+  background: var(--hm-surface-2);
+}
 #himnario-app .hm-jump-banner {
   display: flex;
   flex-wrap: wrap;
@@ -1176,6 +1275,103 @@
   gap: 6px;
   font-size: 12px;
   color: var(--hm-muted);
+}
+#himnario-app .hm-about-section {
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  border-top: 2px solid var(--hm-gold);
+  border-left: 3.5px solid var(--hm-rubric);
+  border-radius: 10px;
+  padding: 15px 18px;
+}
+#himnario-app .hm-about-hymn {
+  margin-top: 20px;
+}
+#himnario-app .hm-about-cat {
+  margin: 0 0 14px;
+}
+#himnario-app .hm-about-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--hm-border);
+}
+#himnario-app .hm-about-kicker {
+  font-family: var(--hm-font-caps);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hm-rubric);
+}
+#himnario-app .hm-about-meta {
+  font-family: var(--hm-font-book);
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--hm-muted);
+}
+#himnario-app .hm-about-body {
+  font-family: var(--hm-font-book);
+  font-size: calc(16px * var(--hm-font-scale));
+  line-height: 1.58;
+  color: var(--hm-ink);
+}
+#himnario-app .hm-about-body p {
+  margin: 0 0 10px;
+}
+#himnario-app .hm-about-body p:last-child {
+  margin-bottom: 0;
+}
+#himnario-app .hm-about-lead {
+  font-size: calc(17px * var(--hm-font-scale));
+  font-weight: 500;
+}
+#himnario-app .hm-about-subhead {
+  margin: 12px 0 4px;
+  font-family: var(--hm-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hm-rubric);
+}
+#himnario-app .hm-about-subhead:first-child {
+  margin-top: 0;
+}
+#himnario-app .hm-about-empty {
+  color: var(--hm-muted);
+  font-style: italic;
+  margin: 0;
+}
+#himnario-app .hm-about-sources {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--hm-border);
+  font-family: var(--hm-font-book);
+  font-size: 13px;
+  color: var(--hm-muted);
+}
+#himnario-app .hm-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hm-border);
+  font-family: var(--hm-font-book);
+  font-size: 13.5px;
+  color: var(--hm-muted);
+}
+#himnario-app .hm-about-link-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
 }
 #himnario-app .hm-dock {
   position: fixed;
@@ -4665,6 +4861,58 @@
     font-size: 17px !important;
     color: var(--hl-ink) !important;
   }
+  #himnario-app[data-edition="hl"] .hm-search-pop {
+    border: 1px solid var(--hl-ink) !important;
+    border-top: 2px solid var(--hl-rubric) !important;
+    border-radius: 2px !important;
+    background: var(--hl-paper-elev) !important;
+    box-shadow: 0 10px 26px rgba(35, 31, 32, 0.16) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-search-pop-item {
+    border-bottom: 1px solid var(--hl-rule-light) !important;
+    color: var(--hl-ink) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-search-pop-item:hover,
+  #himnario-app[data-edition="hl"] .hm-search-pop-item.is-hi {
+    background: var(--hl-rubric-wash) !important;
+    box-shadow: inset 3px 0 0 var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-sp-num {
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-sp-title {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 16.5px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-sp-meta {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    font-size: 13.5px !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-search-pop-empty {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-style: italic !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-search-pop-foot {
+    background: var(--hl-paper) !important;
+    border-top: 1px solid var(--hl-rule) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-search-pop-all {
+    border-radius: 2px !important;
+    border: 1px solid var(--hl-slate) !important;
+    background: var(--hl-paper-elev) !important;
+    color: var(--hl-rubric) !important;
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 13.5px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-search-pop-all:hover {
+    background: var(--hl-rubric) !important;
+    border-color: var(--hl-rubric) !important;
+    color: #ffffff !important;
+  }
 
   #himnario-app[data-edition="hl"] .hm-jump-banner {
     border-radius: 2px !important;
@@ -5987,6 +6235,49 @@
   #himnario-app[data-edition="hl"] .hm-bible-inline-body {
     font-family: 'EB Garamond', Georgia, serif !important;
     color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-about-section {
+    border-radius: 0 !important;
+    background: var(--hl-paper) !important;
+    border: 1px solid var(--hl-rule) !important;
+    border-top: 2px solid var(--hl-rule-heavy) !important;
+    border-left: 3.5px solid var(--hl-rubric) !important;
+    padding: 15px 18px !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-about-head {
+    border-bottom-color: var(--hl-rule-light) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-about-kicker {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 12.5px !important;
+    letter-spacing: 0.14em !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-about-meta {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-about-body {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: calc(16.5px * var(--hm-font-scale)) !important;
+    color: var(--hl-ink) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-about-subhead {
+    font-family: 'EB Garamond', Georgia, serif !important;
+    font-size: 12.5px !important;
+    letter-spacing: 0.1em !important;
+    color: var(--hl-rubric) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-about-empty {
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-about-sources {
+    border-top-color: var(--hl-rule-light) !important;
+    color: var(--hl-ink-soft) !important;
+  }
+  #himnario-app[data-edition="hl"] .hm-about-links {
+    border-top-color: var(--hl-rule-light) !important;
+    color: var(--hl-ink-soft) !important;
   }
 
   #himnario-app[data-edition="hl"] #salterio-app .od-chant-phrase-bar {

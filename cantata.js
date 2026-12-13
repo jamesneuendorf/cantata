@@ -3435,6 +3435,7 @@ catDirMode: null,
 catDirSort: 'count',
 catDirSharedOnly: false,
 catIndex: null,
+aboutRepo: { hymns: null, tunes: null, authors: null },
 bibleVersion: (saved.bibleVersion && HM_BIBLE_VERSIONS[saved.bibleVersion]) ? saved.bibleVersion : 'RV1960',
 openSingBible: null,
 openCardBible: null,
@@ -3575,6 +3576,12 @@ root.innerHTML =
 '<button type="button" class="hm-icon-btn" id="hmBtnTheme" title="Cambiar tema">Claro</button>' +
 '</div>' +
 '</div>' +
+'<div class="hm-search-wrap" id="hmSearchBar">' +
+'<span class="hm-search-icon" aria-hidden="true">\u2315</span>' +
+'<input type="search" class="hm-search-input" id="hmSearchInput" value="" autocomplete="off" placeholder="Buscar por n\u00famero (371\u20131040), t\u00edtulo, letra, melod\u00eda, autor o compositor\u2026">' +
+'<button type="button" class="hm-search-clear" id="hmSearchClear" aria-label="Limpiar b\u00fasqueda" hidden>\u2715</button>' +
+'<div class="hm-search-pop" id="hmSearchPop" role="listbox" aria-label="Resultados r\u00e1pidos de b\u00fasqueda" hidden></div>' +
+'</div>' +
 '<div id="hmViewCatalog"></div>' +
 '<div id="hmViewSing" hidden></div>' +
 '<div id="hmViewSalterio" hidden><div id="salterio-app"' + (baseUrl ? (' data-base-url="' + escHtml(baseUrl) + '"') : '') + '></div></div>' +
@@ -3694,6 +3701,10 @@ viewCatalog: document.getElementById('hmViewCatalog'),
 viewSing: document.getElementById('hmViewSing'),
 viewSalterio: document.getElementById('hmViewSalterio'),
 viewPlaylist: document.getElementById('hmViewPlaylist'),
+searchBar: document.getElementById('hmSearchBar'),
+searchInput: document.getElementById('hmSearchInput'),
+searchClear: document.getElementById('hmSearchClear'),
+searchPop: document.getElementById('hmSearchPop'),
 dock: document.getElementById('hmDock'),
 dockLabel: document.getElementById('hmDockLabel'),
 phrasePill: document.getElementById('hmPhrasePill'),
@@ -4175,6 +4186,223 @@ appState.hymnCache.set(k, doc);
 return doc;
 });
 }
+var _aboutPromises = {};
+var _aboutInlinePromise = null;
+function normalizeAboutMap(raw, kind) {
+var src = (raw && raw.entries && typeof raw.entries === 'object') ? raw.entries : (raw && typeof raw === 'object' ? raw : {});
+var out = {};
+Object.keys(src).forEach(function (k) {
+var entry = src[k];
+if (!entry || typeof entry !== 'object') return;
+if (kind === 'hymns') {
+out[String(k)] = entry;
+} else {
+out[k] = entry;
+var nk = normCatKey(k);
+if (nk && !out[nk]) out[nk] = entry;
+if (entry.name) {
+var nn = normCatKey(entry.name);
+if (nn && !out[nn]) out[nn] = entry;
+}
+}
+});
+return out;
+}
+function ensureAboutLoaded(kind) {
+if (kind !== 'hymns' && kind !== 'tunes' && kind !== 'authors') return Promise.resolve({});
+if (appState.aboutRepo[kind]) return Promise.resolve(appState.aboutRepo[kind]);
+if (_aboutPromises[kind]) return _aboutPromises[kind];
+var inline = window.__HM_INLINE_DATA__;
+if (inline && inline.about && inline.about[kind]) {
+appState.aboutRepo[kind] = normalizeAboutMap(inline.about[kind], kind);
+return Promise.resolve(appState.aboutRepo[kind]);
+}
+if (inline && inline.aboutGz) {
+if (!_aboutInlinePromise) {
+_aboutInlinePromise = decodeGzipBase64Json(inline.aboutGz).then(function (bundle) {
+var b = bundle || {};
+appState.aboutRepo.hymns = normalizeAboutMap(b.hymns || {}, 'hymns');
+appState.aboutRepo.tunes = normalizeAboutMap(b.tunes || {}, 'tunes');
+appState.aboutRepo.authors = normalizeAboutMap(b.authors || {}, 'authors');
+return appState.aboutRepo;
+}).catch(function () {
+appState.aboutRepo.hymns = appState.aboutRepo.hymns || {};
+appState.aboutRepo.tunes = appState.aboutRepo.tunes || {};
+appState.aboutRepo.authors = appState.aboutRepo.authors || {};
+return appState.aboutRepo;
+});
+}
+_aboutPromises[kind] = _aboutInlinePromise.then(function () { return appState.aboutRepo[kind] || {}; });
+return _aboutPromises[kind];
+}
+var prefix = baseUrl ? (baseUrl + '/') : '';
+_aboutPromises[kind] = fetch(prefix + 'data/about/' + kind + '.json').then(function (r) {
+if (!r.ok) throw new Error('About ' + kind + ' not found');
+return r.json();
+}).then(function (raw) {
+appState.aboutRepo[kind] = normalizeAboutMap(raw, kind);
+return appState.aboutRepo[kind];
+}).catch(function () {
+appState.aboutRepo[kind] = {};
+return appState.aboutRepo[kind];
+});
+return _aboutPromises[kind];
+}
+function getAboutEntry(kind, key) {
+var map = appState.aboutRepo && appState.aboutRepo[kind];
+if (!map || key == null) return null;
+var kStr = String(key);
+if (map[kStr]) return map[kStr];
+if (kind !== 'hymns') {
+var nk = normCatKey(kStr);
+if (nk && map[nk]) return map[nk];
+}
+return null;
+}
+function toParagraphList(val) {
+if (!val) return [];
+if (Array.isArray(val)) {
+return val.map(function (x) { return String(x == null ? '' : x).trim(); }).filter(Boolean);
+}
+var s = String(val).trim();
+if (!s) return [];
+return s.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+}
+function renderAboutSectionHtml(opts) {
+var kind = opts && opts.kind ? opts.kind : 'hymn';
+var entry = opts && opts.entry ? opts.entry : null;
+if (entry && entry.hidden === true) return '';
+var isHymn = kind === 'hymn';
+var isTune = kind === 'tune';
+var kicker = isHymn
+? 'Acerca de este himno'
+: (isTune ? 'Historia de la melod\u00eda' : 'Biograf\u00eda');
+var wrapCls = 'hm-about-section ' + (isHymn ? 'hm-about-hymn' : 'hm-about-cat');
+var metaParts = [];
+if (isHymn) {
+if (opts.key) metaParts.push('Himno ' + String(opts.key));
+} else if (isTune) {
+var meterVal = (entry && entry.meter) || (opts.meta && opts.meta.meter) || '';
+if (meterVal) metaParts.push('M\u00e9trica ' + meterVal);
+if (entry && entry.origin_year) metaParts.push(String(entry.origin_year));
+if (entry && entry.composer) metaParts.push(String(entry.composer));
+} else {
+if (entry && entry.dates) metaParts.push(String(entry.dates));
+var roleLbl = '';
+if (entry && Array.isArray(entry.roles) && entry.roles.length) {
+var hasA = entry.roles.indexOf('author') !== -1;
+var hasC = entry.roles.indexOf('composer') !== -1;
+roleLbl = (hasA && hasC) ? 'Autor y compositor' : (hasA ? 'Autor / traductor' : (hasC ? 'Compositor / arreglista' : ''));
+} else if (kind === 'creator') roleLbl = 'Autor y compositor';
+else if (kind === 'author') roleLbl = 'Autor / traductor';
+else if (kind === 'composer') roleLbl = 'Compositor / arreglista';
+if (roleLbl) metaParts.push(roleLbl);
+}
+var bodyParts = [];
+var summaryParas = toParagraphList(entry && entry.summary);
+if (summaryParas.length) {
+summaryParas.forEach(function (p) {
+bodyParts.push('<p class="hm-about-lead">' + escHtml(p) + '</p>');
+});
+}
+var subSections = [];
+if (isHymn) {
+subSections = [
+{ label: 'Historia y origen', val: entry && entry.history },
+{ label: 'Reflexi\u00f3n teol\u00f3gica', val: entry && entry.theology },
+{ label: 'Uso lit\u00fargico', val: entry && entry.liturgical_use },
+{ label: 'Comentario', val: entry && (entry.body || entry.paragraphs || entry.text) }
+];
+} else if (isTune) {
+subSections = [
+{ label: 'Historia y origen', val: entry && entry.history },
+{ label: 'Notas musicales', val: entry && entry.musical_notes },
+{ label: 'Comentario', val: entry && (entry.body || entry.paragraphs || entry.text) }
+];
+} else {
+subSections = [
+{ label: 'Rese\u00f1a biogr\u00e1fica', val: entry && entry.bio },
+{ label: 'Obra himnol\u00f3gica', val: entry && entry.notable_works },
+{ label: 'Comentario', val: entry && (entry.body || entry.paragraphs || entry.text) }
+];
+}
+subSections.forEach(function (sec) {
+var paras = toParagraphList(sec.val);
+if (!paras.length) return;
+if (sec.label && (summaryParas.length > 0 || subSections.length > 1)) {
+bodyParts.push('<div class="hm-about-subhead">' + escHtml(sec.label) + '</div>');
+}
+paras.forEach(function (p) {
+bodyParts.push('<p>' + escHtml(p) + '</p>');
+});
+});
+var sourcesList = toParagraphList(entry && entry.sources);
+var sourcesHtml = sourcesList.length
+? '<div class="hm-about-sources"><b>Fuentes:</b> ' + escHtml(sourcesList.join(' \u00b7 ')) + '</div>'
+: '';
+var emptyText = isHymn
+? 'Pr\u00f3ximamente: nota hist\u00f3rica, teol\u00f3gica y lit\u00fargica sobre este himno.'
+: (isTune
+? 'Pr\u00f3ximamente: rese\u00f1a hist\u00f3rica y notas musicales sobre esta melod\u00eda.'
+: 'Pr\u00f3ximamente: nota biogr\u00e1fica e hist\u00f3rica sobre este autor o compositor.');
+var bodyHtml = '';
+if (bodyParts.length) {
+bodyHtml = bodyParts.join('');
+} else if (opts && opts.isLoading) {
+bodyHtml = '<p class="hm-about-empty">Cargando informaci\u00f3n\u2026</p>';
+} else {
+bodyHtml = '<p class="hm-about-empty">' + escHtml(emptyText) + '</p>';
+}
+var linksHtml = '';
+if (isHymn && opts && opts.catInfo) {
+var ci = opts.catInfo;
+var linkGroups = [];
+if (ci.tuneKey && ci.tuneLabel) {
+var tCnt = getCategoryKeys('tune', ci.tuneKey).length;
+linkGroups.push(
+'<span class="hm-about-link-group"><span>Melod\u00eda:</span> ' +
+'<button type="button" class="hm-meta-link" data-cat-type="tune" data-cat-key="' + escHtml(ci.tuneKey) + '" data-cat-label="' + escHtml(ci.tuneLabel) + '">' +
+escHtml(ci.tuneLabel) + (tCnt > 1 ? ' <span class="hm-link-cnt">(' + tCnt + ')</span>' : '') +
+'</button></span>'
+);
+}
+var peopleMap = {};
+var peopleOrder = [];
+(ci.authors || []).forEach(function (a) {
+if (!a || !a.key) return;
+if (!peopleMap[a.key]) { peopleMap[a.key] = { key: a.key, label: a.label, isA: true, isC: false }; peopleOrder.push(a.key); }
+else peopleMap[a.key].isA = true;
+});
+(ci.composers || []).forEach(function (c) {
+if (!c || !c.key) return;
+if (!peopleMap[c.key]) { peopleMap[c.key] = { key: c.key, label: c.label, isA: false, isC: true }; peopleOrder.push(c.key); }
+else peopleMap[c.key].isC = true;
+});
+if (peopleOrder.length) {
+var pBtns = peopleOrder.map(function (pk) {
+var po = peopleMap[pk];
+var pType = (po.isA && po.isC) ? 'creator' : (po.isA ? 'author' : 'composer');
+var pCnt = getCategoryKeys(pType, po.key).length;
+return '<button type="button" class="hm-meta-link" data-cat-type="' + pType + '" data-cat-key="' + escHtml(po.key) + '" data-cat-label="' + escHtml(po.label) + '">' +
+escHtml(po.label) + (pCnt > 1 ? ' <span class="hm-link-cnt">(' + pCnt + ')</span>' : '') +
+'</button>';
+}).join(' \u00b7 ');
+linkGroups.push('<span class="hm-about-link-group"><span>Autores y compositores:</span> ' + pBtns + '</span>');
+}
+if (linkGroups.length) {
+linksHtml = '<div class="hm-about-links">' + linkGroups.join('') + '</div>';
+}
+}
+return '<section class="' + wrapCls + '" aria-label="' + escHtml(kicker) + '">' +
+'<div class="hm-about-head">' +
+'<span class="hm-about-kicker">' + escHtml(kicker) + '</span>' +
+(metaParts.length ? '<span class="hm-about-meta">' + escHtml(metaParts.join(' \u00b7 ')) + '</span>' : '') +
+'</div>' +
+'<div class="hm-about-body">' + bodyHtml + '</div>' +
+sourcesHtml +
+linksHtml +
+'</section>';
+}
 function updateUrlDeepLink() {
 try {
 var u = new URL(window.location.href);
@@ -4342,33 +4570,100 @@ var _catalogShellReady = false;
 var _catalogSearchInput = null;
 var _catalogSearchClear = null;
 var _catalogDynamic = null;
+function computeGlobalSearchMatches(rawQuery) {
+var q = normSearch(rawQuery);
+if (!q || !appState.indexMap) return [];
+var blobs = appState.catIndex && appState.catIndex.searchBlobs;
+var exact = [];
+var numPrefix = [];
+var titlePrefix = [];
+var rest = [];
+appState.allKeys.forEach(function (k) {
+var b = blobs ? blobs.get(k) : null;
+var m = appState.indexMap[k];
+var hit = b ? (b.indexOf(q) !== -1) : (k.indexOf(q) !== -1 || (m && normSearch(m.t).indexOf(q) !== -1));
+if (!hit) return;
+if (k === q) exact.push(k);
+else if (/^\d+$/.test(q) && k.indexOf(q) === 0) numPrefix.push(k);
+else if (m && normSearch(m.t).indexOf(q) === 0) titlePrefix.push(k);
+else rest.push(k);
+});
+return exact.concat(numPrefix, titlePrefix, rest);
+}
+function closeSingSearchPop() {
+if (els.searchPop) {
+els.searchPop.hidden = true;
+els.searchPop.innerHTML = '';
+}
+}
+function renderSingSearchPop() {
+if (!els.searchPop) return;
+if (appState.view !== 'sing') {
+closeSingSearchPop();
+return;
+}
+var qTrim = String(appState.query || '').trim();
+if (!qTrim) {
+closeSingSearchPop();
+return;
+}
+var matches = computeGlobalSearchMatches(qTrim);
+if (!matches.length) {
+els.searchPop.innerHTML = '<div class="hm-search-pop-empty">No se encontraron himnos para \u201c' + escHtml(qTrim) + '\u201d.</div>';
+els.searchPop.hidden = false;
+return;
+}
+var top = matches.slice(0, 10);
+var rowsHtml = top.map(function (k, idx) {
+var m = appState.indexMap[k] || {};
+var subBits = [];
+if (m.s) subBits.push(m.s);
+if (m.tn) subBits.push(m.tn);
+return '<button type="button" class="hm-search-pop-item' + (idx === 0 ? ' is-hi' : '') + '" role="option" data-sing-search-hymn="' + escHtml(k) + '">' +
+'<span class="hm-search-pop-main">' +
+'<span class="hm-sp-num">' + escHtml(k) + '</span>' +
+'<span class="hm-sp-title">' + escHtml(m.t || ('Himno ' + k)) + '</span>' +
+'</span>' +
+(subBits.length ? '<span class="hm-sp-meta">' + escHtml(subBits.join(' \u00b7 ')) + '</span>' : '') +
+'</button>';
+}).join('');
+var footHtml = '<div class="hm-search-pop-foot">' +
+'<button type="button" class="hm-search-pop-all" id="hmSingSearchViewAll">' +
+(matches.length > 10
+? ('Ver los ' + matches.length + ' resultados en el \u00cdndice General \u2192')
+: 'Ver en el \u00cdndice General \u2192') +
+'</button></div>';
+els.searchPop.innerHTML = rowsHtml + footHtml;
+els.searchPop.hidden = false;
+}
+function jumpFromSingSearch(hymnKey) {
+appState.query = '';
+if (els.searchInput) {
+els.searchInput.value = '';
+els.searchInput.blur();
+}
+if (els.searchClear) els.searchClear.hidden = true;
+closeSingSearchPop();
+openHymn(hymnKey);
+}
+function openFullSearchInCatalog() {
+closeSingSearchPop();
+appState.activeCategory = null;
+appState.catDirMode = null;
+appState.openCardBible = null;
+appState.activeSuperGroup = 'all';
+appState.activeSection = 'ALL';
+appState.listMode = 'all';
+appState.catalogLimit = 48;
+switchView('catalog');
+}
 function ensureCatalogShell() {
 if (_catalogShellReady) return;
 _catalogShellReady = true;
-els.viewCatalog.innerHTML =
-'<div class="hm-search-wrap">' +
-'<span class="hm-search-icon" aria-hidden="true">\u2315</span>' +
-'<input type="search" class="hm-search-input" id="hmSearchInput" value="" placeholder="Buscar por n\u00famero (371\u20131040), t\u00edtulo, letra, melod\u00eda, autor o compositor\u2026">' +
-'<button type="button" class="hm-search-clear" id="hmSearchClear" aria-label="Limpiar b\u00fasqueda" hidden>\u2715</button>' +
-'</div>' +
-'<div id="hmCatalogDynamic"></div>';
-_catalogSearchInput = document.getElementById('hmSearchInput');
-_catalogSearchClear = document.getElementById('hmSearchClear');
+els.viewCatalog.innerHTML = '<div id="hmCatalogDynamic"></div>';
+_catalogSearchInput = els.searchInput;
+_catalogSearchClear = els.searchClear;
 _catalogDynamic = document.getElementById('hmCatalogDynamic');
-if (_catalogSearchInput) {
-_catalogSearchInput.addEventListener('input', function () {
-appState.query = _catalogSearchInput.value;
-appState.catalogLimit = 48;
-renderCatalogView();
-});
-}
-if (_catalogSearchClear) {
-_catalogSearchClear.addEventListener('click', function () {
-appState.query = '';
-if (_catalogSearchInput) { _catalogSearchInput.value = ''; _catalogSearchInput.focus(); }
-renderCatalogView();
-});
-}
 els.viewCatalog.addEventListener('change', function (ev) {
 var sel = ev.target && ev.target.closest && ev.target.closest('[data-bible-ver]');
 if (sel && HM_BIBLE_VERSIONS[sel.value]) {
@@ -4565,6 +4860,8 @@ jumpBannerHtml =
 '</div>';
 }
 var catBannerHtml = '';
+var catAboutHtml = '';
+var pendingCatAbout = null;
 var filtered = [];
 var mainBodyHtml = '';
 if (appState.catDirMode) {
@@ -4634,6 +4931,21 @@ crossBtns +
 '<button type="button" class="hm-mini-btn is-on" id="hmBtnClearCat">Cerrar categor\u00eda</button>' +
 '</div>' +
 '</section>';
+if (ac.type === 'author' || ac.type === 'composer' || ac.type === 'creator' || ac.type === 'tune') {
+var catRepoKind = ac.type === 'tune' ? 'tunes' : 'authors';
+var catLoaded = Boolean(appState.aboutRepo && appState.aboutRepo[catRepoKind]);
+var catAboutEntry = catLoaded ? getAboutEntry(catRepoKind, ac.key) : null;
+var firstCatMeta = null;
+if (ac.type === 'tune' && filtered.length && appState.indexMap[filtered[0]]) {
+firstCatMeta = { meter: appState.indexMap[filtered[0]].m || '' };
+}
+catAboutHtml = '<div id="hmCatAboutSlot">' +
+renderAboutSectionHtml({ kind: ac.type, key: ac.key, entry: catAboutEntry, meta: firstCatMeta, isLoading: !catLoaded }) +
+'</div>';
+if (!catLoaded) {
+pendingCatAbout = { repoKind: catRepoKind, catType: ac.type, catKey: ac.key, meta: firstCatMeta };
+}
+}
 }
 var superHtml = appState.activeCategory ? '' : (
 '<div class="hm-supergroups">' +
@@ -4753,6 +5065,7 @@ var moreHtml = filtered.length > appState.catalogLimit
 : '';
 mainBodyHtml =
 catBannerHtml +
+catAboutHtml +
 superHtml +
 secStripHtml +
 '<div class="hm-catalog-meta"><span>Mostrando ' + slice.length + ' de ' + filtered.length + ' himnos</span>' +
@@ -4778,6 +5091,22 @@ hodHtml +
 '<button type="button" class="hm-chip' + (appState.catDirMode === 'scripture' || (appState.activeCategory && appState.activeCategory.type === 'scripture') ? ' is-active' : '') + '" data-catdir="scripture">Escritura</button>' +
 '</div>' +
 mainBodyHtml;
+if (pendingCatAbout) {
+(function (req) {
+ensureAboutLoaded(req.repoKind).then(function () {
+if (!appState.activeCategory || appState.activeCategory.type !== req.catType || appState.activeCategory.key !== req.catKey) return;
+var slot = document.getElementById('hmCatAboutSlot');
+if (!slot) return;
+slot.innerHTML = renderAboutSectionHtml({
+kind: req.catType,
+key: req.catKey,
+entry: getAboutEntry(req.repoKind, req.catKey),
+meta: req.meta,
+isLoading: false
+});
+});
+})(pendingCatAbout);
+}
 if (pendingCardBible) {
 var cbEl = document.getElementById(pendingCardBible.slotId);
 if (cbEl) loadBibleIntoSlot(cbEl, pendingCardBible.refObj);
@@ -6145,6 +6474,26 @@ meterSeasonHtml = '<button type="button" class="hm-meta-link" data-cat-type="met
 var creditsFootHtml = renderClickableCreditsHtml(k, h.credits || '');
 var singActiveRefIdx = (appState.openSingBible && String(appState.openSingBible.hymnKey) === k) ? appState.openSingBible.refIdx : -1;
 var scriptureFootHtml = renderClickableScriptureHtml(k, singActiveRefIdx, null);
+var singCatInfo = appState.catIndex && appState.catIndex.byHymn.get(k);
+if (!singCatInfo || (!singCatInfo.authors.length && !singCatInfo.composers.length && h.credits)) {
+var fbSpans = parseCreditsSpans(h.credits || '');
+var fbAuth = [], fbComp = [], fbSeenA = {}, fbSeenC = {};
+fbSpans.forEach(function (sp) {
+if (sp.isAuthor && !fbSeenA[sp.key]) { fbSeenA[sp.key] = 1; fbAuth.push({ key: sp.key, label: sp.label, type: sp.type }); }
+if (sp.isComposer && !fbSeenC[sp.key]) { fbSeenC[sp.key] = 1; fbComp.push({ key: sp.key, label: sp.label, type: sp.type }); }
+});
+singCatInfo = {
+tuneKey: h.tune ? normCatKey(h.tune) : (singCatInfo ? singCatInfo.tuneKey : ''),
+tuneLabel: h.tune || (singCatInfo ? singCatInfo.tuneLabel : ''),
+authors: fbAuth,
+composers: fbComp
+};
+}
+var aboutHymnsLoaded = Boolean(appState.aboutRepo && appState.aboutRepo.hymns);
+var aboutHymnEntry = aboutHymnsLoaded ? getAboutEntry('hymns', k) : null;
+var singAboutHtml = '<div id="hmSingAboutSlot">' +
+renderAboutSectionHtml({ kind: 'hymn', key: k, entry: aboutHymnEntry, catInfo: singCatInfo, isLoading: !aboutHymnsLoaded }) +
+'</div>';
 els.viewSing.innerHTML =
 '<article class="hm-reader-card">' +
 plBanner +
@@ -6165,7 +6514,24 @@ oDrawer +
 HL_COLOPHON_HTML +
 '<div class="hm-meta-foot"><span>' + creditsFootHtml + '</span><i id="hmSingScripture">' + scriptureFootHtml + '</i></div>' +
 '<div id="hmSingBibleSlot"></div>' +
+singAboutHtml +
 '</article>';
+if (!aboutHymnsLoaded) {
+(function (reqKey, reqCatInfo) {
+ensureAboutLoaded('hymns').then(function () {
+if (String(appState.hymnKey) !== String(reqKey)) return;
+var slot = document.getElementById('hmSingAboutSlot');
+if (!slot) return;
+slot.innerHTML = renderAboutSectionHtml({
+kind: 'hymn',
+key: reqKey,
+entry: getAboutEntry('hymns', reqKey),
+catInfo: reqCatInfo,
+isLoading: false
+});
+});
+})(k, singCatInfo);
+}
 if (singActiveRefIdx >= 0) renderSingBibleInline();
 syncReaderHighlights();
 }
@@ -6670,6 +7036,7 @@ appState.hymnKey = k;
 appState.phraseTransitions.length = 0;
 appState.tempoRampPass = 0;
 appState.echoPhase = 'idle';
+closeSingSearchPop();
 addRecent(k);
 if (!stayInView) switchView('sing');
 els.viewSing.innerHTML = '<div class="hm-reader-card"><p style="font-style:italic;color:var(--hm-muted);">Cargando himno ' + k + '\u2026</p></div>';
@@ -7256,6 +7623,10 @@ els.viewCatalog.hidden = (v !== 'catalog');
 els.viewSing.hidden = (v !== 'sing');
 if (els.viewSalterio) els.viewSalterio.hidden = (v !== 'salterio');
 els.viewPlaylist.hidden = (v !== 'playlist');
+if (els.searchBar) els.searchBar.hidden = (v !== 'catalog' && v !== 'sing');
+if (els.searchInput && els.searchInput.value !== appState.query) els.searchInput.value = appState.query;
+if (els.searchClear) els.searchClear.hidden = !appState.query;
+closeSingSearchPop();
 els.tabCatalog.classList.toggle('is-active', v === 'catalog');
 els.tabSing.classList.toggle('is-active', v === 'sing');
 if (els.tabSalterio) els.tabSalterio.classList.toggle('is-active', v === 'salterio');
@@ -7287,6 +7658,98 @@ els.btnTheme.textContent = labels[appState.theme] || '\u2600 Claro';
 els.btnLargeMode.classList.toggle('is-active', appState.largeMode);
 }
 els.tabCatalog.addEventListener('click', function () { switchView('catalog'); });
+if (els.searchInput) {
+els.searchInput.addEventListener('input', function () {
+appState.query = els.searchInput.value;
+if (els.searchClear) els.searchClear.hidden = !appState.query;
+if (appState.view === 'catalog') {
+appState.catalogLimit = 48;
+renderCatalogView();
+} else if (appState.view === 'sing') {
+renderSingSearchPop();
+}
+});
+els.searchInput.addEventListener('focus', function () {
+if (appState.view === 'sing' && String(appState.query || '').trim()) {
+renderSingSearchPop();
+}
+});
+els.searchInput.addEventListener('keydown', function (ev) {
+if (ev.key === 'Escape') {
+closeSingSearchPop();
+els.searchInput.blur();
+return;
+}
+if (appState.view === 'sing') {
+var pop = els.searchPop;
+if ((ev.key === 'ArrowDown' || ev.key === 'ArrowUp') && pop && !pop.hidden) {
+var items = pop.querySelectorAll('[data-sing-search-hymn]');
+if (items.length) {
+ev.preventDefault();
+var curIdx = -1;
+for (var ii = 0; ii < items.length; ii++) {
+if (items[ii].classList.contains('is-hi')) { curIdx = ii; items[ii].classList.remove('is-hi'); break; }
+}
+var nextIdx = ev.key === 'ArrowDown'
+? (curIdx + 1) % items.length
+: (curIdx <= 0 ? items.length - 1 : curIdx - 1);
+items[nextIdx].classList.add('is-hi');
+if (typeof items[nextIdx].scrollIntoView === 'function') items[nextIdx].scrollIntoView({ block: 'nearest' });
+}
+return;
+}
+if (ev.key === 'Enter') {
+ev.preventDefault();
+var qTrimS = String(appState.query || '').trim();
+if (pop && !pop.hidden) {
+var hiEl = pop.querySelector('.hm-search-pop-item.is-hi');
+if (hiEl) { jumpFromSingSearch(hiEl.getAttribute('data-sing-search-hymn')); return; }
+}
+if (/^\d{3,4}$/.test(qTrimS) && appState.indexMap && appState.indexMap[qTrimS]) {
+jumpFromSingSearch(qTrimS);
+return;
+}
+var sMatches = computeGlobalSearchMatches(qTrimS);
+if (sMatches.length === 1) {
+jumpFromSingSearch(sMatches[0]);
+} else if (sMatches.length > 1) {
+openFullSearchInCatalog();
+}
+}
+} else if (appState.view === 'catalog' && ev.key === 'Enter') {
+var qTrimC = String(appState.query || '').trim();
+if (/^\d{3,4}$/.test(qTrimC) && appState.indexMap && appState.indexMap[qTrimC]) {
+ev.preventDefault();
+openHymn(qTrimC);
+}
+}
+});
+}
+if (els.searchClear) {
+els.searchClear.addEventListener('click', function () {
+appState.query = '';
+if (els.searchInput) { els.searchInput.value = ''; els.searchInput.focus(); }
+els.searchClear.hidden = true;
+if (appState.view === 'catalog') renderCatalogView();
+else closeSingSearchPop();
+});
+}
+if (els.searchPop) {
+els.searchPop.addEventListener('click', function (ev) {
+var item = ev.target && ev.target.closest && ev.target.closest('[data-sing-search-hymn]');
+if (item) {
+jumpFromSingSearch(item.getAttribute('data-sing-search-hymn'));
+return;
+}
+if (ev.target && ev.target.closest && ev.target.closest('#hmSingSearchViewAll')) {
+openFullSearchInCatalog();
+}
+});
+}
+document.addEventListener('click', function (ev) {
+if (!els.searchBar || !els.searchPop || els.searchPop.hidden) return;
+if (!els.searchBar.contains(ev.target)) closeSingSearchPop();
+});
 els.tabSing.addEventListener('click', function () {
 if (!appState.activeHymnDef) openHymn(appState.hymnKey);
 else switchView('sing');
@@ -7545,9 +8008,9 @@ if (ev.target === els.rangeModal) { stopRangeCapture(); els.rangeModal.hidden = 
 window.addEventListener('keydown', function (ev) {
 var tag = (ev.target && ev.target.tagName || '').toUpperCase();
 if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-if (ev.key === '/' && appState.view === 'catalog') {
+if (ev.key === '/' && (appState.view === 'catalog' || appState.view === 'sing')) {
 ev.preventDefault();
-var sIn = document.getElementById('hmSearchInput');
+var sIn = els.searchInput || document.getElementById('hmSearchInput');
 if (sIn) sIn.focus();
 return;
 }
@@ -7592,6 +8055,8 @@ window.__HL_HYMN_APP__ = {
 getState: function () { return appState; },
 openHymn: openHymn,
 switchView: switchView,
+getAboutEntry: getAboutEntry,
+ensureAboutLoaded: ensureAboutLoaded,
 setTranspose: setTranspose,
 setBpm: setBpm,
 startPlaylistPlayback: startPlaylistPlayback,
