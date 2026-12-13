@@ -772,7 +772,7 @@ var midi = pair[0], note = pair[1];
 if (!pianoMedBuffers.has(midi)) {
 tasks.push(fetchUrlBytes('med:' + midi, PIANO_MULTI_BASE + note + 'v10.mp3', SALAMANDER_BASE + note + '.mp3'));
 }
-if (!pianoSoftBuffers.has(midi) && (fullSet || !IS_COMPACT_DEVICE)) {
+if (!pianoSoftBuffers.has(midi)) {
 tasks.push(fetchUrlBytes('soft:' + midi, PIANO_MULTI_BASE + note + 'v4.mp3', null));
 }
 if (!IS_COMPACT_DEVICE && fullSet && !pianoLoudBuffers.has(midi)) {
@@ -905,7 +905,7 @@ setTimeout(step, 300);
 var stage1Count = IS_COMPACT_DEVICE ? 9 : 12;
 var stage1List = SALAMANDER_SAMPLES.slice(0, stage1Count);
 var stage2List = SALAMANDER_SAMPLES.slice(stage1Count);
-decodePromise = runPaced(buildJobs(stage1List, false, false), 4).then(function () {
+decodePromise = runPaced(buildJobs(stage1List, true, false), 4).then(function () {
 if (okCount > 0) {
 sampleLoadState = 'ready';
 } else {
@@ -915,13 +915,12 @@ lastSampleFailMs = Date.now();
 notifySampleState();
 if (okCount > 0) {
 var bgJobs = [];
+if (!IS_COMPACT_DEVICE) {
 stage1List.forEach(function (pair) {
 var midi = pair[0], note = pair[1];
-bgJobs.push(function () { return decodeItem('soft:' + midi, pianoSoftBuffers, midi, PIANO_MULTI_BASE + note + 'v4.mp3', null); });
-if (!IS_COMPACT_DEVICE) {
 bgJobs.push(function () { return decodeItem('loud:' + midi, pianoLoudBuffers, midi, PIANO_MULTI_BASE + note + 'v12.mp3', null); });
-}
 });
+}
 bgJobs = bgJobs.concat(buildJobs(stage2List, true, !IS_COMPACT_DEVICE));
 runIdleBackground(bgJobs);
 }
