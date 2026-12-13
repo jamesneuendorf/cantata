@@ -1002,27 +1002,27 @@ var pedaled = Boolean(opts.pedaled);
 var velNorm = Math.max(0, Math.min(1, (velocity - 0.30) / 0.64));
 var hit = null;
 var layerGain = 1.0;
-if (velocity < 0.58 && softHit && softHit.dist <= 4) {
+if (velocity < 0.57 && softHit && softHit.dist <= 4) {
 hit = softHit;
-layerGain = 1.24;
-} else if (velocity >= 0.74 && loudHit && loudHit.dist <= 4) {
+layerGain = 1.22;
+} else if (velocity >= 0.85 && loudHit && loudHit.dist <= 4) {
 hit = loudHit;
-layerGain = 0.91;
+layerGain = 0.88;
 } else if (medHit) {
 hit = medHit;
 layerGain = 1.0;
 } else {
 hit = softHit || loudHit;
-layerGain = hit === softHit ? 1.24 : 0.91;
+layerGain = hit === softHit ? 1.22 : 0.88;
 }
 var g = audioCtx.createGain();
 var noteFilter = audioCtx.createBiquadFilter();
 noteFilter.type = 'lowpass';
-var hammerCutoff = Math.min(14800, Math.max(3600, 3400 + velNorm * 10500 + (midi - 48) * 65));
+var hammerCutoff = Math.min(11200, Math.max(3000, 2900 + velNorm * 7600 + (midi - 48) * 55));
 noteFilter.frequency.setValueAtTime(hammerCutoff, startTime);
-noteFilter.frequency.exponentialRampToValueAtTime(Math.max(2400, hammerCutoff * 0.74), startTime + Math.max(0.45, durSec));
-var peak = Math.min(0.84, Math.max(0.06, Math.pow(velocity, 1.15) * 0.80 * layerGain));
-var attackEnd = startTime + 0.004 + (1 - velNorm) * 0.005;
+noteFilter.frequency.exponentialRampToValueAtTime(Math.max(2200, hammerCutoff * 0.72), startTime + Math.max(0.45, durSec));
+var peak = Math.min(0.76, Math.max(0.05, Math.pow(velocity, 1.32) * 0.74 * layerGain));
+var attackEnd = startTime + 0.006 + (1 - velNorm) * 0.007;
 var keyReleaseTime = startTime + Math.max(0.10, durSec);
 var sustainEnd = pedaled ? startTime + Math.max(durSec, midi < 55 ? 2.85 : 2.30) : (keyReleaseTime + 0.04);
 var sustainLevel = Math.max(0.02, peak * 0.93);
@@ -2280,7 +2280,7 @@ var prevMidi = idx > 0 ? allNotes[idx - 1].midi : n.midi;
 var contour = Math.max(-4, Math.min(4, n.midi - prevMidi)) * 0.45;
 var aftertouchBoost = (liveAftertouch - 0.38) * 3.2;
 var velDelta = n.humanVelDelta || 0;
-var sopMidiVel = Math.max(87, Math.min(104, Math.round(94.5 + metric + phraseShape + contour + aftertouchBoost + velDelta)));
+var sopMidiVel = Math.max(81, Math.min(97, Math.round(89.5 + metric + phraseShape + contour + aftertouchBoost + velDelta)));
 var offsetMs = n.humanTotalMs || 0;
 return {
 velocity: midiVelToNorm(sopMidiVel),
@@ -2294,16 +2294,16 @@ var atShift = (liveAftertouch - 0.38) * 3.0;
 var cadenceLift = ev.isFinalHarm ? 1.5 : 0;
 var velDelta = (vObj && vObj.humanVelDelta) ? vObj.humanVelDelta : 0;
 if (voice === 'bass') {
-var base = ev.kind === 'passing-tone' ? 78 : 80;
-return midiVelToNorm(Math.max(72, Math.min(88, Math.round(base + cadenceLift + atShift + velDelta))));
+var base = ev.kind === 'passing-tone' ? 73 : 75;
+return midiVelToNorm(Math.max(68, Math.min(83, Math.round(base + cadenceLift + atShift + velDelta))));
 }
 if (voice === 'alto' || voice === 'tenor') {
-var baseInner = 67;
-if (ev.kind === 'passing-tone') baseInner = 65;
-else if (ev.kind === 'suspension-resolve') baseInner = 64;
-return midiVelToNorm(Math.max(59, Math.min(75, Math.round(baseInner + (ev.isFinalHarm ? 1 : 0) + atShift + velDelta))));
+var baseInner = 63;
+if (ev.kind === 'passing-tone') baseInner = 61;
+else if (ev.kind === 'suspension-resolve') baseInner = 60;
+return midiVelToNorm(Math.max(56, Math.min(70, Math.round(baseInner + (ev.isFinalHarm ? 1 : 0) + atShift + velDelta))));
 }
-return midiVelToNorm(Math.max(87, Math.min(104, Math.round(95 + atShift + velDelta))));
+return midiVelToNorm(Math.max(81, Math.min(97, Math.round(89.5 + atShift + velDelta))));
 }
 function triggerAccompEvent(ev, baseAudioTime, secPerPulse, opts) {
 if (!audioCtx || !ev) return 0;
