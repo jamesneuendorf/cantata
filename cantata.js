@@ -3434,6 +3434,8 @@ activeCategory: null,
 catDirMode: null,
 catDirSort: 'count',
 catDirSharedOnly: false,
+catDirLutheran: 'all',
+hymnLutheran: 'all',
 catIndex: null,
 aboutRepo: { hymns: null, tunes: null, authors: null },
 bibleVersion: (saved.bibleVersion && HM_BIBLE_VERSIONS[saved.bibleVersion]) ? saved.bibleVersion : 'RV1960',
@@ -4183,6 +4185,10 @@ if (!r.ok) throw new Error('Himno ' + k + ' no encontrado');
 return r.json();
 }).then(function (doc) {
 appState.hymnCache.set(k, doc);
+if (appState.indexMap && appState.indexMap[k] && doc && doc.credits && !appState.indexMap[k].cr) {
+appState.indexMap[k].cr = doc.credits;
+buildCategoryIndex();
+}
 return doc;
 });
 }
@@ -4281,11 +4287,15 @@ var wrapCls = 'hm-about-section ' + (isHymn ? 'hm-about-hymn' : 'hm-about-cat');
 var metaParts = [];
 if (isHymn) {
 if (opts.key) metaParts.push('Himno ' + String(opts.key));
+if (entry && entry.tradition) metaParts.push(String(entry.tradition));
+else if (entry && entry.lutheran === true) metaParts.push('Tradici\u00f3n luterana');
 } else if (isTune) {
 var meterVal = (entry && entry.meter) || (opts.meta && opts.meta.meter) || '';
 if (meterVal) metaParts.push('M\u00e9trica ' + meterVal);
 if (entry && entry.origin_year) metaParts.push(String(entry.origin_year));
 if (entry && entry.composer) metaParts.push(String(entry.composer));
+if (entry && entry.tradition) metaParts.push(String(entry.tradition));
+else if (entry && entry.lutheran === true) metaParts.push('Tradici\u00f3n luterana');
 } else {
 if (entry && entry.dates) metaParts.push(String(entry.dates));
 var roleLbl = '';
@@ -4297,6 +4307,8 @@ roleLbl = (hasA && hasC) ? 'Autor y compositor' : (hasA ? 'Autor / traductor' : 
 else if (kind === 'author') roleLbl = 'Autor / traductor';
 else if (kind === 'composer') roleLbl = 'Compositor / arreglista';
 if (roleLbl) metaParts.push(roleLbl);
+if (entry && entry.tradition) metaParts.push(String(entry.tradition));
+else if (entry && entry.lutheran === true) metaParts.push('Tradici\u00f3n luterana');
 }
 var bodyParts = [];
 var summaryParas = toParagraphList(entry && entry.summary);
@@ -4466,6 +4478,14 @@ base = base.filter(function (k) { return sg.sections.indexOf(appState.indexMap[k
 }
 }
 }
+if (appState.hymnLutheran !== 'all' && appState.aboutRepo && appState.aboutRepo.hymns) {
+base = base.filter(function (k) {
+var he = getAboutEntry('hymns', k);
+if (appState.hymnLutheran === 'lutheran') return Boolean(he && he.lutheran === true);
+if (appState.hymnLutheran === 'non_lutheran') return Boolean(he && he.lutheran === false);
+return true;
+});
+}
 var q = normSearch(appState.query);
 if (q) {
 var blobs = appState.catIndex && appState.catIndex.searchBlobs;
@@ -4501,22 +4521,45 @@ var catType = catTypeMap[mode] || 'tune';
 var dirTitle = dirTitleMap[mode] || '\u00cdndice';
 var q = normSearch(appState.query);
 var isScripture = mode === 'scripture';
+var hasLuthFilter = (mode === 'authors' || mode === 'composers' || mode === 'tunes');
+var dirAboutKind = mode === 'tunes' ? 'tunes' : 'authors';
+var dirAboutLoaded = hasLuthFilter && Boolean(appState.aboutRepo && appState.aboutRepo[dirAboutKind]);
+if (hasLuthFilter && !dirAboutLoaded) {
+(function (mSnap, rk) {
+ensureAboutLoaded(rk).then(function () {
+if (appState.view === 'catalog' && appState.catDirMode === mSnap) renderCatalogView();
+});
+})(mode, dirAboutKind);
+}
 var activeSort = isScripture ? (appState.catDirSort === 'count' || appState.catDirSort === 'alpha' ? appState.catDirSort : 'bible') : (appState.catDirSort === 'alpha' ? 'alpha' : 'count');
 var sourceArr = isScripture
 ? (activeSort === 'count' ? dirData.byCount : (activeSort === 'alpha' ? dirData.byAlpha : dirData.byBible))
 : (activeSort === 'alpha' ? dirData.byAlpha : dirData.byCount);
-var items = (!appState.catDirSharedOnly && !q) ? sourceArr : sourceArr.filter(function (entry) {
+var activeLuthMode = hasLuthFilter ? appState.catDirLutheran : 'all';
+var items = (!appState.catDirSharedOnly && !q && activeLuthMode === 'all') ? sourceArr : sourceArr.filter(function (entry) {
 if (!isScripture && appState.catDirSharedOnly && entry.keys.length < 2) return false;
 if (q && entry.searchNorm.indexOf(q) === -1) return false;
+if (hasLuthFilter && activeLuthMode !== 'all' && dirAboutLoaded) {
+var ae = getAboutEntry(dirAboutKind, entry.key);
+if (activeLuthMode === 'lutheran' && !(ae && ae.lutheran === true)) return false;
+if (activeLuthMode === 'non_lutheran' && !(ae && ae.lutheran === false)) return false;
+}
 return true;
 });
 var sharedTotal = dirData.sharedTotal;
 var renderCard = function (entry) {
 var cntTxt = entry.keys.length === 1 ? '1 himno' : (entry.keys.length + ' himnos');
+var luthBadge = '';
+if (hasLuthFilter && dirAboutLoaded) {
+var aeCard = getAboutEntry(dirAboutKind, entry.key);
+if (aeCard && aeCard.lutheran === true) {
+luthBadge = '<span class="hm-luth-tag">Luterano</span>';
+}
+}
 return '<button type="button" class="hm-cat-card" data-cat-type="' + catType + '" data-cat-key="' + escHtml(entry.key) + '" data-cat-label="' + escHtml(entry.label) + '">' +
 '<div class="hm-cat-card-top">' +
 '<span class="hm-cat-card-name">' + escHtml(entry.label) + '</span>' +
-'<span class="hm-cat-card-cnt">' + cntTxt + '</span>' +
+'<span class="hm-cat-card-badges">' + luthBadge + '<span class="hm-cat-card-cnt">' + cntTxt + '</span></span>' +
 '</div>' +
 '<div class="hm-cat-card-nums">' + escHtml(entry.preview) + '</div>' +
 '</button>';
@@ -4557,7 +4600,11 @@ var toolsHtml = isScripture
 '<button type="button" class="hm-mini-btn' + (activeSort === 'alpha' ? ' is-on' : '') + '" data-catdir-sort="alpha">A\u2013Z</button>'
 : '<button type="button" class="hm-mini-btn' + (activeSort === 'count' ? ' is-on' : '') + '" data-catdir-sort="count">M\u00e1s himnos</button>' +
 '<button type="button" class="hm-mini-btn' + (activeSort === 'alpha' ? ' is-on' : '') + '" data-catdir-sort="alpha">A\u2013Z</button>' +
-'<button type="button" class="hm-mini-btn' + (appState.catDirSharedOnly ? ' is-on' : '') + '" id="hmBtnCatShared">Solo compartidas (2+)</button>';
+'<button type="button" class="hm-mini-btn' + (appState.catDirSharedOnly ? ' is-on' : '') + '" id="hmBtnCatShared">Solo compartidas (2+)</button>' +
+(hasLuthFilter
+? '<button type="button" class="hm-mini-btn' + (appState.catDirLutheran === 'lutheran' ? ' is-on' : '') + '" data-catdir-luth="lutheran">Luteranos</button>' +
+'<button type="button" class="hm-mini-btn' + (appState.catDirLutheran === 'non_lutheran' ? ' is-on' : '') + '" data-catdir-luth="non_lutheran">No luteranos</button>'
+: '');
 return '<div class="hm-cat-dir-head">' +
 '<div><h2 class="hm-cat-dir-title">' + dirTitle + '</h2>' +
 '<span style="font-size:12.5px;color:var(--hm-muted);">' + subLine + '</span></div>' +
@@ -4720,13 +4767,38 @@ return;
 var catDirBtn = target.closest('[data-catdir]');
 if (catDirBtn) {
 var nextDir = catDirBtn.getAttribute('data-catdir');
+var prevDir = appState.catDirMode;
 appState.catDirMode = nextDir;
 if (nextDir === 'scripture') appState.catDirSort = 'bible';
 else if (appState.catDirSort === 'bible') appState.catDirSort = 'count';
+if (!((prevDir === 'authors' || prevDir === 'composers') && (nextDir === 'authors' || nextDir === 'composers'))) {
+appState.catDirLutheran = 'all';
+}
 appState.activeCategory = null;
 appState.openCardBible = null;
 appState.listMode = 'all';
 appState.catalogLimit = 60;
+renderCatalogView();
+return;
+}
+var dirLuthBtn = target.closest('[data-catdir-luth]');
+if (dirLuthBtn) {
+var wantDirL = dirLuthBtn.getAttribute('data-catdir-luth');
+appState.catDirLutheran = (appState.catDirLutheran === wantDirL) ? 'all' : wantDirL;
+appState.catalogLimit = 60;
+renderCatalogView();
+return;
+}
+var hymnLuthBtn = target.closest('[data-hymn-luth]');
+if (hymnLuthBtn) {
+var wantHL = hymnLuthBtn.getAttribute('data-hymn-luth');
+appState.hymnLutheran = (appState.hymnLutheran === wantHL) ? 'all' : wantHL;
+appState.catalogLimit = 48;
+if (appState.hymnLutheran !== 'all' && !(appState.aboutRepo && appState.aboutRepo.hymns)) {
+ensureAboutLoaded('hymns').then(function () {
+if (appState.view === 'catalog') renderCatalogView();
+});
+}
 renderCatalogView();
 return;
 }
@@ -4782,6 +4854,8 @@ appState.activeSuperGroup = 'all';
 appState.activeSection = 'ALL';
 appState.activeCategory = null;
 appState.catDirMode = null;
+appState.hymnLutheran = 'all';
+appState.catDirLutheran = 'all';
 appState.openCardBible = null;
 renderCatalogView();
 return;
@@ -4867,6 +4941,11 @@ var mainBodyHtml = '';
 if (appState.catDirMode) {
 mainBodyHtml = renderCategoryDirectoryHtml();
 } else {
+if (appState.hymnLutheran !== 'all' && !(appState.aboutRepo && appState.aboutRepo.hymns)) {
+ensureAboutLoaded('hymns').then(function () {
+if (appState.view === 'catalog') renderCatalogView();
+});
+}
 filtered = computeFilteredKeys();
 if (appState.activeCategory) {
 var ac = appState.activeCategory;
@@ -5069,8 +5148,12 @@ catAboutHtml +
 superHtml +
 secStripHtml +
 '<div class="hm-catalog-meta"><span>Mostrando ' + slice.length + ' de ' + filtered.length + ' himnos</span>' +
-(appState.activeCategory || appState.activeSection !== 'ALL' || appState.activeSuperGroup !== 'all' || appState.query
+'<div class="hm-catalog-meta-tools">' +
+'<button type="button" class="hm-mini-btn' + (appState.hymnLutheran === 'lutheran' ? ' is-on' : '') + '" data-hymn-luth="lutheran">Luteranos</button>' +
+'<button type="button" class="hm-mini-btn' + (appState.hymnLutheran === 'non_lutheran' ? ' is-on' : '') + '" data-hymn-luth="non_lutheran">No luteranos</button>' +
+(appState.activeCategory || appState.activeSection !== 'ALL' || appState.activeSuperGroup !== 'all' || appState.hymnLutheran !== 'all' || appState.query
 ? '<button type="button" class="hm-mini-btn" id="hmBtnResetFilters">Restablecer filtros</button>' : '') +
+'</div>' +
 '</div>' +
 '<div class="hm-card-grid">' + cardsHtml + '</div>' +
 moreHtml;
