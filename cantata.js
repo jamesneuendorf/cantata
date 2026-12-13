@@ -4794,6 +4794,11 @@ if (cbEl) loadBibleIntoSlot(cbEl, pendingCardBible.refObj);
 var SYNC_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 var PEERJS_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 var QRGEN_URL = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+var MQTT_LIB_URL = 'https://cdn.jsdelivr.net/npm/paho-mqtt@1.1.0/paho-mqtt.min.js';
+var MQTT_BROKERS = [
+{ host: 'broker.emqx.io', port: 8084, path: '/mqtt', useSSL: true },
+{ host: 'broker.hivemq.com', port: 8884, path: '/mqtt', useSSL: true }
+];
 function normalizeSyncCode(raw) {
 var c = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 c = c.replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
@@ -4822,7 +4827,13 @@ lastSentAt: 0,
 status: '',
 statusType: '',
 reconnects: 0,
-hostEnded: false
+hostEnded: false,
+transport: null,
+mqttClient: null,
+mqttTopic: '',
+mqttFollowers: [],
+lastSyncMsgAt: 0,
+joinStartedAt: 0
 };
 var _syncHeartbeatStarted = false;
 function setSyncStatus(msg, type) {
@@ -4833,6 +4844,7 @@ if (el) {
 el.textContent = syncState.status;
 el.className = 'hm-sync-status' + (type ? ' is-' + type : '');
 }
+syncPlaylistPlayerUi();
 }
 function renderSyncPanel() {
 var host = document.getElementById('hmSyncPanel');
@@ -4985,7 +4997,11 @@ function syncPanelHtml() {
 var statusHtml = '<div class="hm-sync-status' + (syncState.statusType ? ' is-' + syncState.statusType : '') + '" id="hmSyncStatus">' + escHtml(syncState.status || '') + '</div>';
 if (syncState.role === 'host') {
 var openCount = 0;
+if (syncState.transport === 'mqtt') {
+openCount = syncState.mqttFollowers.length;
+} else {
 syncState.conns.forEach(function (c) { if (c && c.open) openCount++; });
+}
 return '<h3>Sincronizar tel\u00e9fonos</h3>' +
 '<p style="font-size:12.5px;color:var(--hm-muted);margin:4px 0 0;">Muestra el c\u00f3digo QR o comparte el c\u00f3digo en voz alta con las personas en este evento. Al unirse recibir\u00e1n esta lista y seguir\u00e1n la m\u00fasica en silencio: el piano de sus tel\u00e9fonos estar\u00e1 silenciado.</p>' +
 '<div class="hm-sync-code">' + escHtml(formatSyncCode(syncState.code)) + '</div>' +
@@ -5047,8 +5063,12 @@ var nowEl = document.getElementById('hmPlNow');
 if (nowEl) {
 if (!appState.playlist.length) {
 nowEl.textContent = 'Tu lista est\u00e1 vac\u00eda.';
+} else if (syncState.role === 'joining') {
+nowEl.innerHTML = '<b>Conectando con el anfitri\u00f3n\u2026</b> \u00b7 c\u00f3digo ' + escHtml(formatSyncCode(syncState.code)) + (syncState.status ? ' \u00b7 ' + escHtml(syncState.status) : '');
 } else if (appState.followMuted) {
 nowEl.innerHTML = '<b>Siguiendo al anfitri\u00f3n</b> \u00b7 piano silenciado' + (idx >= 0 ? ' \u00b7 Himno ' + escHtml(appState.playlist[idx]) + ' (' + (idx + 1) + ' de ' + appState.playlist.length + ')' : '');
+} else if (syncState.statusType === 'err' && syncState.status && syncState.role === null) {
+nowEl.innerHTML = '<span style="color:var(--hm-rubric);font-weight:600;">' + escHtml(syncState.status) + '</span>';
 } else if (appState.plAwaitNext && idx >= 0 && idx + 1 < appState.playlist.length) {
 var nk = String(appState.playlist[idx + 1]);
 var nm = appState.indexMap ? appState.indexMap[nk] : null;
@@ -5260,11 +5280,16 @@ sentAt: Date.now()
 };
 }
 function broadcastSync(force) {
-if (syncState.role !== 'host' || !syncState.peer) return;
+if (syncState.role !== 'host') return;
+if (syncState.transport !== 'mqtt' && !syncState.peer) return;
 var now = Date.now();
 if (!force && now - syncState.lastSentAt < 800) return;
 syncState.lastSentAt = now;
 var msg = buildSyncState();
+if (syncState.transport === 'mqtt') {
+publishMqtt(msg, true);
+return;
+}
 syncState.conns.forEach(function (c) {
 if (c && c.open) {
 try { c.send(msg); } catch (_) {}
@@ -5275,8 +5300,159 @@ function startSyncHeartbeat() {
 if (_syncHeartbeatStarted) return;
 _syncHeartbeatStarted = true;
 setInterval(function () {
-if (syncState.role === 'host') broadcastSync(false);
+if (syncState.role === 'host') {
+broadcastSync(false);
+} else if (syncState.role === 'follower' && syncState.lastSyncMsgAt && Date.now() - syncState.lastSyncMsgAt > 7000) {
+scheduleFollowerReconnect();
+} else if (syncState.role === 'joining' && syncState.joinStartedAt && Date.now() - syncState.joinStartedAt > 30000) {
+scheduleFollowerReconnect();
+}
 }, 900);
+}
+function mqttTopicForCode(code) {
+return 'cantata-hl1-sync-v1/' + normalizeSyncCode(code);
+}
+function publishMqtt(obj, retain) {
+var client = syncState.mqttClient;
+if (!client || !syncState.mqttTopic) return false;
+try {
+if (typeof client.isConnected === 'function' && !client.isConnected()) return false;
+client.send(syncState.mqttTopic, JSON.stringify(obj), 0, retain ? true : false);
+return true;
+} catch (_) {
+return false;
+}
+}
+function handleMqttMessage(client, message) {
+if (syncState.mqttClient !== client) return;
+var payload = message && message.payloadString;
+if (!payload) return;
+var msg = null;
+try { msg = JSON.parse(payload); } catch (_) { return; }
+if (!msg || typeof msg !== 'object') return;
+if (msg.t === 'hello') {
+if (syncState.role === 'host' && msg.from && syncState.mqttFollowers.indexOf(msg.from) === -1) {
+syncState.mqttFollowers.push(msg.from);
+renderSyncPanel();
+}
+return;
+}
+applySyncState(msg);
+}
+function handleMqttConnectionLost(client) {
+if (syncState.mqttClient !== client) return;
+if (syncState.role === 'host' && syncState.transport === 'mqtt') {
+syncState.mqttClient = null;
+setSyncStatus('Conexi\u00f3n perdida. Reconectando\u2026', 'err');
+renderSyncPanel();
+setTimeout(function () {
+if (syncState.role !== 'host' || syncState.transport !== 'mqtt') return;
+connectMqttClient(function (nc) {
+if (syncState.role !== 'host') {
+try { nc.disconnect(); } catch (_) {}
+return;
+}
+syncState.mqttClient = nc;
+try { nc.subscribe(syncState.mqttTopic, { qos: 0 }); } catch (_) {}
+broadcastSync(true);
+setSyncStatus('Reconectado.', 'ok');
+renderSyncPanel();
+}, function () {
+setSyncStatus('Sin conexi\u00f3n con el servidor de sincronizaci\u00f3n.', 'err');
+renderSyncPanel();
+});
+}, 2500);
+return;
+}
+if (syncState.role === 'follower' || syncState.role === 'joining') {
+scheduleFollowerReconnect();
+}
+}
+function ensureMqttLoaded() {
+if (window.Paho && window.Paho.Client) return Promise.resolve(window.Paho);
+var shared = window.__LSB_MQTT_SHARED__ || (window.__LSB_MQTT_SHARED__ = { promise: null });
+if (shared.promise) return shared.promise;
+shared.promise = new Promise(function (resolve, reject) {
+var finishReject = function (err) {
+shared.promise = null;
+reject(err || new Error('MQTT lib no disponible'));
+};
+var onReady = function () {
+if (window.Paho && window.Paho.Client) resolve(window.Paho);
+else finishReject(new Error('MQTT lib no respondi\u00f3'));
+};
+var existing = document.querySelector('script[data-hm-mqtt="1"]');
+if (existing) {
+existing.addEventListener('load', onReady);
+existing.addEventListener('error', function () { finishReject(new Error('No se pudo cargar MQTT lib')); });
+if (window.Paho && window.Paho.Client) onReady();
+return;
+}
+var sc = document.createElement('script');
+sc.src = MQTT_LIB_URL;
+sc.async = true;
+sc.setAttribute('data-hm-mqtt', '1');
+sc.onload = onReady;
+sc.onerror = function () { finishReject(new Error('No se pudo cargar MQTT lib')); };
+document.head.appendChild(sc);
+});
+return shared.promise;
+}
+function connectMqttClient(onSuccess, onFailure) {
+var settled = false;
+var fail = function (err) {
+if (settled) return;
+settled = true;
+onFailure(err || new Error('MQTT no disponible'));
+};
+ensureMqttLoaded().then(function (Paho) {
+var idx = 0;
+function attempt() {
+if (settled) return;
+if (idx >= MQTT_BROKERS.length) {
+fail(new Error('MQTT brokers inalcanzables'));
+return;
+}
+var b = MQTT_BROKERS[idx++];
+var cid = 'cantata-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+var client = null;
+try {
+client = new Paho.Client(b.host, b.port, b.path, cid);
+} catch (_) {
+attempt();
+return;
+}
+client.onConnectionLost = function () {
+handleMqttConnectionLost(client);
+};
+client.onMessageArrived = function (message) {
+handleMqttMessage(client, message);
+};
+try {
+client.connect({
+timeout: 10,
+useSSL: b.useSSL,
+cleanSession: true,
+reconnect: false,
+keepAliveInterval: 60,
+onSuccess: function () {
+if (settled) return;
+settled = true;
+onSuccess(client, cid);
+},
+onFailure: function () {
+try { client.disconnect(); } catch (_) {}
+attempt();
+}
+});
+} catch (_) {
+attempt();
+}
+}
+attempt();
+}).catch(function (err) {
+fail(err);
+});
 }
 function handleHostConnection(conn) {
 if (syncState.conns.indexOf(conn) === -1) syncState.conns.push(conn);
@@ -5302,6 +5478,32 @@ if (syncState.role === 'host' || syncState.role === 'joining') return;
 if (syncState.role === 'follower') leaveSyncSession(true);
 setSyncStatus('Creando c\u00f3digo\u2026', '');
 renderSyncPanel();
+var code = generateSyncCode();
+connectMqttClient(function (client) {
+if (syncState.role === 'host' || syncState.role === 'joining') {
+try { client.disconnect(); } catch (_) {}
+return;
+}
+syncState.role = 'host';
+syncState.code = code;
+syncState.transport = 'mqtt';
+syncState.mqttClient = client;
+syncState.mqttTopic = mqttTopicForCode(code);
+syncState.mqttFollowers = [];
+try { client.subscribe(syncState.mqttTopic, { qos: 0 }); } catch (_) {}
+updateSyncUrlParam(code);
+startSyncHeartbeat();
+renderSyncPanel();
+setSyncStatus('C\u00f3digo listo. Comparte el QR o el c\u00f3digo con quienes est\u00e9n en este evento.', 'ok');
+broadcastSync(true);
+}, function () {
+createSyncSessionPeerJs();
+});
+}
+function createSyncSessionPeerJs() {
+if (syncState.role === 'host' || syncState.role === 'joining') return;
+setSyncStatus('Creando c\u00f3digo\u2026', '');
+renderSyncPanel();
 ensurePeerJsLoaded().then(function (PeerCtor) {
 if (!PeerCtor) throw new Error('PeerJS no disponible');
 return new Promise(function (resolve, reject) {
@@ -5321,6 +5523,7 @@ if (settled) return;
 settled = true;
 syncState.role = 'host';
 syncState.code = code;
+syncState.transport = 'peerjs';
 syncState.peer = peer;
 if (!syncState.conns) syncState.conns = [];
 updateSyncUrlParam(code);
@@ -5397,8 +5600,26 @@ appState.followMuted = true;
 syncEngineAudioSettings();
 syncState.role = 'joining';
 syncState.code = code;
+syncState.joinStartedAt = Date.now();
+syncState.lastSyncMsgAt = 0;
+startSyncHeartbeat();
 setSyncStatus('Conectando con el anfitri\u00f3n\u2026', '');
 renderSyncPanel();
+connectMqttClient(function (client, cid) {
+if (syncState.role !== 'joining' && syncState.role !== 'follower') {
+try { client.disconnect(); } catch (_) {}
+return;
+}
+syncState.transport = 'mqtt';
+syncState.mqttClient = client;
+syncState.mqttTopic = mqttTopicForCode(code);
+try { client.subscribe(syncState.mqttTopic, { qos: 0 }); } catch (_) {}
+publishMqtt({ t: 'hello', from: cid }, false);
+}, function () {
+joinSyncSessionPeerJs(code);
+});
+}
+function joinSyncSessionPeerJs(code) {
 ensurePeerJsLoaded().then(function (PeerCtor) {
 if (!PeerCtor) throw new Error('PeerJS no disponible');
 var peer = new PeerCtor({ debug: 0 });
@@ -5412,6 +5633,7 @@ if (done) return;
 done = true;
 if (syncState.role !== 'joining') return;
 syncState.role = 'follower';
+syncState.transport = 'peerjs';
 updateSyncUrlParam(code);
 renderSyncPanel();
 setSyncStatus('Conectado. Siguiendo al anfitri\u00f3n en silencio.', 'ok');
@@ -5461,6 +5683,13 @@ renderSyncPanel();
 }
 function leaveSyncSession(silent) {
 var wasFollower = syncState.role === 'follower' || syncState.role === 'joining';
+var mqttClientToClose = syncState.mqttClient;
+var mqttByeSent = false;
+if (syncState.role === 'host' && syncState.transport === 'mqtt' && mqttClientToClose) {
+if (publishMqtt({ t: 'bye' }, false)) mqttByeSent = true;
+/* Clear the retained snapshot so late joiners don't see a stale session */
+try { mqttClientToClose.send(syncState.mqttTopic, '', 0, true); } catch (_) {}
+}
 if (syncState.role === 'host') {
 syncState.conns.forEach(function (c) {
 try { if (c && c.open) c.send({ t: 'bye' }); } catch (_) {}
@@ -5482,6 +5711,17 @@ syncState.peer = null;
 syncState.conn = null;
 syncState.role = null;
 syncState.code = '';
+syncState.transport = null;
+syncState.mqttClient = null;
+syncState.mqttTopic = '';
+syncState.mqttFollowers = [];
+syncState.lastSyncMsgAt = 0;
+syncState.joinStartedAt = 0;
+if (mqttClientToClose) {
+setTimeout(function () {
+try { mqttClientToClose.disconnect(); } catch (_) {}
+}, mqttByeSent ? 350 : 0);
+}
 appState.followMuted = false;
 syncEngineAudioSettings();
 updateSyncUrlParam('');
@@ -5537,8 +5777,20 @@ return;
 }
 if (msg.t !== 'state') return;
 if (msg.code && normalizeSyncCode(msg.code) !== normalizeSyncCode(syncState.code)) return;
+if (syncState.role === 'joining' && msg.sentAt && Date.now() - msg.sentAt > 45000) {
+/* Stale retained snapshot from a long-dead session: no live host */
+scheduleFollowerReconnect();
+return;
+}
 syncState.reconnects = 0;
+syncState.lastSyncMsgAt = Date.now();
 msg.receivedAt = Date.now();
+if (syncState.role === 'joining') {
+syncState.role = 'follower';
+updateSyncUrlParam(syncState.code);
+renderSyncPanel();
+setSyncStatus('Conectado. Siguiendo al anfitri\u00f3n en silencio.', 'ok');
+}
 appState.followMuted = true;
 syncEngineAudioSettings();
 var changedPl = false;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cantata-hl-09a62246';
+const CACHE_NAME = 'cantata-hl-93f1d5f7';
 const SAMPLE_CACHE = 'lsb-piano-samples-v1';
 const SHELL_URLS = [
   './',
